@@ -1,0 +1,272 @@
+/**
+ * libembdex.h - Model-independent vector database.
+ * Summary: Store and retrieve caller-supplied vector data.
+ *
+ * Author:  KaisarCode
+ * Website: https://kaisarcode.com
+ * License: https://www.gnu.org/licenses/lgpl-3.0.html
+ */
+
+#ifndef KC_EMBDEX_H
+#define KC_EMBDEX_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define KC_EMBDEX_OK 0
+#define KC_EMBDEX_EINVAL -1
+#define KC_EMBDEX_ENOMEM -2
+#define KC_EMBDEX_EIO -3
+#define KC_EMBDEX_EFORMAT -4
+#define KC_EMBDEX_EINDEX -6
+#define KC_EMBDEX_EUTF8 -7
+
+typedef struct kc_embdex_db kc_embdex_db_t;
+
+typedef struct {
+    const char *id;
+    const char *reference;
+    const float *vector;
+    size_t dimension;
+} kc_embdex_entry_t;
+
+/**
+ * Receive a collection record or matching vector association.
+ * The entry and its fields are borrowed during the callback.
+ * @param entry Stored record with vector coordinates.
+ * @param score Similarity score, or zero during enumeration.
+ * @param userdata Caller-provided state.
+ * @return Zero to continue, nonzero to stop iteration.
+ */
+typedef int (*kc_embdex_entry_fn)(
+    const kc_embdex_entry_t *entry, double score, void *userdata
+);
+
+typedef struct {
+    const char *id;
+    const char *metadata;
+    size_t references;
+} kc_embdex_record_t;
+
+/**
+ * Visit one logical record during a paginated listing.
+ * Record strings are borrowed during the callback.
+ * @param record Record identifier, optional JSON metadata, reference count.
+ * @param userdata Caller-provided state.
+ * @return Zero to continue, nonzero to stop iteration.
+ */
+typedef int (*kc_embdex_record_fn)(
+    const kc_embdex_record_t *record, void *userdata
+);
+
+/**
+ * Open an empty database or restore a serialized database value.
+ * The database owns imported records, collections and ANN indexes.
+ * @param out Receives the new database handle.
+ * @param data Optional complete serialized database.
+ * @param size Exact serialized size, or zero for a new database.
+ * @return KC_EMBDEX_OK or a negative status.
+ */
+int kc_embdex_db_open(kc_embdex_db_t **out, const void *data, size_t size);
+
+/**
+ * Declare a distinct vector space within the database.
+ * @param db Database handle.
+ * @param name Unique nonempty semantic collection.
+ * @param model Optional nonempty model/provenance identifier (metadata only).
+ * @param dimension Fixed vector dimension.
+ * @param metric HNSW metric constant.
+ * @return KC_EMBDEX_OK or a negative status.
+ */
+int kc_embdex_db_collection(kc_embdex_db_t *db, const char *name,
+    const char *model, size_t dimension, int metric);
+
+/**
+ * Count the collections stored in a database.
+ * @param db Database handle.
+ * @return Number of collections, or zero for an invalid handle.
+ */
+size_t kc_embdex_db_collection_count(const kc_embdex_db_t *db);
+
+/**
+ * Return a borrowed collection name at a position.
+ * Valid until the database is modified or closed.
+ * @param db Database handle.
+ * @param index Zero-based collection index.
+ * @return Collection name, or NULL when unavailable.
+ */
+const char *kc_embdex_db_collection_name(const kc_embdex_db_t *db,
+    size_t index);
+
+/**
+ * Return the numeric vector dimension of one semantic collection.
+ * @param db Database handle.
+ * @param collection Collection name.
+ * @return Positive dimension, or zero when the collection is unavailable.
+ */
+size_t kc_embdex_db_dimension(const kc_embdex_db_t *db,
+    const char *collection);
+
+/**
+ * Return the configured comparison metric of one collection.
+ * @param db Database handle.
+ * @param collection Collection name.
+ * @return Metric identifier, or zero when the collection is unavailable.
+ */
+int kc_embdex_db_metric(const kc_embdex_db_t *db, const char *collection);
+
+/**
+ * Open a self-contained database file, recovering committed updates.
+ * A missing path creates an empty in-memory database; no file is written
+ * until kc_embdex_db_save() succeeds.
+ * @param out Receives the database handle.
+ * @param path Database filename.
+ * @return KC_EMBDEX_OK or a negative status.
+ */
+int kc_embdex_db_open_file(kc_embdex_db_t **out, const char *path);
+
+/**
+ * Commit a portable database to one file using changed-region journaling.
+ * Completed commits remain recoverable after an interrupted append.
+ * @param db Database containing the desired state.
+ * @param path Destination database filename.
+ * @return KC_EMBDEX_OK or a negative status.
+ */
+int kc_embdex_db_save(kc_embdex_db_t *db, const char *path);
+
+/**
+ * Add or replace one reference for a stable logical record ID.
+ * Different references may share the same logical ID. The graph and
+ * record collection change together or remain unchanged on failure.
+ * @param db Database handle.
+ * @param collection Target collection.
+ * @param id Stable logical record identifier.
+ * @param reference Reference text, not necessarily generated by a model.
+ * @param vector Numeric coordinates matching the collection.
+ * @return KC_EMBDEX_OK or a negative status.
+ */
+int kc_embdex_db_set(kc_embdex_db_t *db, const char *collection,
+    const char *id, const char *reference, const float *vector);
+
+/**
+ * Store or remove one JSON metadata document per logical record ID.
+ * Metadata is independent of reference vectors and persists in the database.
+ * @param db Database handle.
+ * @param collection Target collection.
+ * @param id Logical record identifier.
+ * @param json UTF-8 JSON object text, or NULL to delete metadata.
+ * @return KC_EMBDEX_OK or a negative status.
+ */
+int kc_embdex_db_meta_set(kc_embdex_db_t *db, const char *collection,
+    const char *id, const char *json);
+
+/**
+ * Retrieve borrowed metadata for one logical record ID.
+ * The pointer is valid until the collection changes or the database closes.
+ * @param db Database handle.
+ * @param collection Target collection.
+ * @param id Logical record identifier.
+ * @param out Receives JSON text or NULL when absent.
+ * @return KC_EMBDEX_OK or a negative status.
+ */
+int kc_embdex_db_meta_get(const kc_embdex_db_t *db,
+    const char *collection, const char *id, const char **out);
+
+/**
+ * Delete all references belonging to one logical ID in a collection.
+ * A failed mutation leaves the published index and records unchanged.
+ * @param db Database handle.
+ * @param collection Collection name.
+ * @param id Logical record identifier.
+ * @return KC_EMBDEX_OK, KC_EMBDEX_EINVAL, or a negative status.
+ */
+int kc_embdex_db_del(kc_embdex_db_t *db, const char *collection,
+    const char *id);
+
+/**
+ * Enumerate all references belonging to one logical ID.
+ * @param db Database handle.
+ * @param collection Collection name.
+ * @param id Logical record identifier.
+ * @param callback Receives each stored reference.
+ * @param userdata Caller state.
+ * @return KC_EMBDEX_OK or a negative status.
+ */
+int kc_embdex_db_get(const kc_embdex_db_t *db, const char *collection,
+    const char *id, kc_embdex_entry_fn callback, void *userdata);
+
+/**
+ * Enumerate distinct Records in ID order, optionally matching JSON metadata.
+ * A filter is a JSON object whose field values must equal the stored values.
+ * Missing metadata does not match a nonempty filter. Pagination applies
+ * after filtering, and total is the number of matching IDs before paging.
+ * @param db Database handle.
+ * @param collection Collection name.
+ * @param filter Optional JSON object with metadata equality conditions.
+ * @param offset Number of matching IDs to skip.
+ * @param limit Maximum Records to visit.
+ * @param callback Receives each selected Record.
+ * @param userdata Caller-provided state.
+ * @param total Receives total matching Record count.
+ * @return KC_EMBDEX_OK or a negative status.
+ */
+int kc_embdex_db_records(const kc_embdex_db_t *db, const char *collection,
+    const char *filter, size_t offset, size_t limit,
+    kc_embdex_record_fn callback, void *userdata, size_t *total);
+
+/**
+ * Query one collection using a vector from its declared model space.
+ * @param db Database handle.
+ * @param collection Collection name.
+ * @param vector Query coordinates.
+ * @param limit Maximum ranked reference count.
+ * @param threshold Metric-specific acceptance score.
+ * @param filter Optional JSON object with metadata equality conditions.
+ * @param callback Receives matching references.
+ * @param userdata Caller state.
+ * @return KC_EMBDEX_OK or a negative status.
+ */
+int kc_embdex_db_search(const kc_embdex_db_t *db, const char *collection,
+    const float *vector, size_t limit, double threshold, const char *filter,
+    kc_embdex_entry_fn callback, void *userdata);
+
+/**
+ * Export a self-contained portable database with records and ANN graphs.
+ * Bytes belong to the database until the next export or close.
+ * @param db Database handle.
+ * @param data Receives borrowed serialized bytes.
+ * @param size Receives the exact byte count.
+ * @return KC_EMBDEX_OK or a negative status.
+ */
+int kc_embdex_db_export(kc_embdex_db_t *db,
+    const void **data, size_t *size);
+
+/**
+ * Release a database and all resources owned by it.
+ * @param db Database handle, or NULL.
+ * @return None.
+ */
+void kc_embdex_db_close(kc_embdex_db_t *db);
+
+/**
+ * Describe a public error status.
+ * @param status Returned status code.
+ * @return Static error description.
+ */
+const char *kc_embdex_strerror(int status);
+
+/**
+ * Return the semantic version.
+ * @return Borrowed SemVer string.
+ */
+const char *kc_embdex_version(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

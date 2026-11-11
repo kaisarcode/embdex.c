@@ -1,0 +1,644 @@
+{
+  "language": "en",
+  "collection": "references-en-data",
+  "repeats": 3,
+  "total": 41,
+  "completed": 41,
+  "stopped": false,
+  "rows": [
+    {
+      "id": "en-001",
+      "category": "exact",
+      "query": "Analyze the dataset",
+      "expected": [
+        "analyze"
+      ],
+      "predicted": [
+        "analyze"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 1,
+      "truncated": false
+    },
+    {
+      "id": "en-004",
+      "category": "exact",
+      "query": "Filter the records",
+      "expected": [
+        "filter"
+      ],
+      "predicted": [
+        "filter"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 0,
+      "evaluated": 1,
+      "truncated": false
+    },
+    {
+      "id": "en-005",
+      "category": "exact",
+      "query": "Sort the results",
+      "expected": [
+        "sort"
+      ],
+      "predicted": [
+        "sort"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 0,
+      "evaluated": 1,
+      "truncated": false
+    },
+    {
+      "id": "en-012",
+      "category": "exact",
+      "query": "Compare the two files",
+      "expected": [
+        "compare"
+      ],
+      "predicted": [
+        "compare"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 0,
+      "evaluated": 1,
+      "truncated": false
+    },
+    {
+      "id": "en-016",
+      "category": "exact",
+      "query": "Calculate the total",
+      "expected": [
+        "calculate"
+      ],
+      "predicted": [
+        "calculate"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 0,
+      "evaluated": 1,
+      "truncated": false
+    },
+    {
+      "id": "en-033",
+      "category": "reference-variant",
+      "query": "Examine the data",
+      "expected": [
+        "analyze"
+      ],
+      "predicted": [
+        "analyze"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 0,
+      "evaluated": 1,
+      "truncated": false
+    },
+    {
+      "id": "en-036",
+      "category": "reference-variant",
+      "query": "Filter the data",
+      "expected": [
+        "filter"
+      ],
+      "predicted": [
+        "filter"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 0,
+      "evaluated": 1,
+      "truncated": false
+    },
+    {
+      "id": "en-037",
+      "category": "reference-variant",
+      "query": "Order the items",
+      "expected": [
+        "sort"
+      ],
+      "predicted": [
+        "sort"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 0,
+      "evaluated": 1,
+      "truncated": false
+    },
+    {
+      "id": "en-044",
+      "category": "reference-variant",
+      "query": "Compare these results",
+      "expected": [
+        "compare"
+      ],
+      "predicted": [
+        "compare"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 0,
+      "evaluated": 1,
+      "truncated": false
+    },
+    {
+      "id": "en-048",
+      "category": "reference-variant",
+      "query": "Compute the sum",
+      "expected": [
+        "calculate"
+      ],
+      "predicted": [
+        "calculate"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 0,
+      "evaluated": 1,
+      "truncated": false
+    },
+    {
+      "id": "en-065",
+      "category": "paraphrase",
+      "query": "Study this dataset",
+      "expected": [
+        "analyze"
+      ],
+      "predicted": [
+        "analyze"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 0,
+      "evaluated": 1,
+      "truncated": false
+    },
+    {
+      "id": "en-068",
+      "category": "paraphrase",
+      "query": "Only keep the relevant entries",
+      "expected": [
+        "filter"
+      ],
+      "predicted": [],
+      "exact": false,
+      "recall": false,
+      "latencyMs": 2,
+      "evaluated": 15,
+      "truncated": false
+    },
+    {
+      "id": "en-069",
+      "category": "paraphrase",
+      "query": "Arrange the data alphabetically",
+      "expected": [
+        "sort"
+      ],
+      "predicted": [
+        "sort",
+        "sort"
+      ],
+      "exact": false,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 3,
+      "truncated": false
+    },
+    {
+      "id": "en-076",
+      "category": "paraphrase",
+      "query": "What changed between these revisions",
+      "expected": [
+        "compare"
+      ],
+      "predicted": [
+        "compare"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 12,
+      "truncated": false
+    },
+    {
+      "id": "en-080",
+      "category": "paraphrase",
+      "query": "What is the sum of these numbers",
+      "expected": [
+        "calculate"
+      ],
+      "predicted": [],
+      "exact": false,
+      "recall": false,
+      "latencyMs": 2,
+      "evaluated": 28,
+      "truncated": false
+    },
+    {
+      "id": "en-098",
+      "category": "multi-span",
+      "query": "Filter the records and sort the results",
+      "expected": [
+        "filter",
+        "sort"
+      ],
+      "predicted": [
+        "filter",
+        "sort"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 0,
+      "evaluated": 14,
+      "truncated": false
+    },
+    {
+      "id": "en-107",
+      "category": "multi-span",
+      "query": "Analyze the dataset and filter the records",
+      "expected": [
+        "analyze",
+        "filter"
+      ],
+      "predicted": [
+        "analyze",
+        "filter"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 14,
+      "truncated": false
+    },
+    {
+      "id": "en-129",
+      "category": "negative",
+      "query": "What is the capital of Iceland?",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 21,
+      "truncated": false
+    },
+    {
+      "id": "en-130",
+      "category": "negative",
+      "query": "Why is the sky blue?",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 0,
+      "evaluated": 15,
+      "truncated": false
+    },
+    {
+      "id": "en-131",
+      "category": "negative",
+      "query": "Tell me a joke about penguins",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 21,
+      "truncated": false
+    },
+    {
+      "id": "en-132",
+      "category": "negative",
+      "query": "How tall is Mount Everest?",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 15,
+      "truncated": false
+    },
+    {
+      "id": "en-133",
+      "category": "negative",
+      "query": "I love listening to jazz music",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 2,
+      "evaluated": 21,
+      "truncated": false
+    },
+    {
+      "id": "en-134",
+      "category": "negative",
+      "query": "The red bicycle is outside",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 2,
+      "evaluated": 15,
+      "truncated": false
+    },
+    {
+      "id": "en-135",
+      "category": "negative",
+      "query": "What's the weather in Kyoto?",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 15,
+      "truncated": false
+    },
+    {
+      "id": "en-136",
+      "category": "negative",
+      "query": "A cat sleeps on the sofa",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 21,
+      "truncated": false
+    },
+    {
+      "id": "en-137",
+      "category": "negative",
+      "query": "A strange silence filled the room",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 21,
+      "truncated": false
+    },
+    {
+      "id": "en-138",
+      "category": "negative",
+      "query": "Blueberries are sweeter in summer",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 15,
+      "truncated": false
+    },
+    {
+      "id": "en-139",
+      "category": "negative",
+      "query": "How do black holes form?",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 15,
+      "truncated": false
+    },
+    {
+      "id": "en-140",
+      "category": "negative",
+      "query": "This is an example of random prose",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 28,
+      "truncated": false
+    },
+    {
+      "id": "en-141",
+      "category": "negative",
+      "query": "Tomorrow the moon will be bright",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 21,
+      "truncated": false
+    },
+    {
+      "id": "en-142",
+      "category": "negative",
+      "query": "The museum closes at six",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 15,
+      "truncated": false
+    },
+    {
+      "id": "en-143",
+      "category": "negative",
+      "query": "I am enjoying a cup of coffee",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 28,
+      "truncated": false
+    },
+    {
+      "id": "en-144",
+      "category": "negative",
+      "query": "Who wrote the first novel?",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 15,
+      "truncated": false
+    },
+    {
+      "id": "en-145",
+      "category": "negative",
+      "query": "An elephant walked through the garden",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 21,
+      "truncated": false
+    },
+    {
+      "id": "en-146",
+      "category": "negative",
+      "query": "There is no instruction in this sentence",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 28,
+      "truncated": false
+    },
+    {
+      "id": "en-147",
+      "category": "negative",
+      "query": "Nothing to do here, just a comment",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 28,
+      "truncated": false
+    },
+    {
+      "id": "en-148",
+      "category": "negative",
+      "query": "Are dolphins mammals?",
+      "expected": [],
+      "predicted": [],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 6,
+      "truncated": false
+    },
+    {
+      "id": "en-149",
+      "category": "noisy",
+      "query": "Could you please analyze the dataset for me?",
+      "expected": [
+        "analyze"
+      ],
+      "predicted": [
+        "analyze"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 1,
+      "truncated": false
+    },
+    {
+      "id": "en-164",
+      "category": "ambiguous",
+      "query": "Find the difference",
+      "expected": [
+        "compare"
+      ],
+      "predicted": [],
+      "exact": false,
+      "recall": false,
+      "latencyMs": 1,
+      "evaluated": 6,
+      "truncated": false
+    },
+    {
+      "id": "en-171",
+      "category": "ambiguous",
+      "query": "Find out what's in the data",
+      "expected": [
+        "analyze"
+      ],
+      "predicted": [
+        "analyze"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 0,
+      "evaluated": 1,
+      "truncated": false
+    },
+    {
+      "id": "en-186",
+      "category": "orthography",
+      "query": "sort the results...",
+      "expected": [
+        "sort"
+      ],
+      "predicted": [
+        "sort"
+      ],
+      "exact": true,
+      "recall": true,
+      "latencyMs": 1,
+      "evaluated": 1,
+      "truncated": false
+    }
+  ],
+  "metrics": {
+    "top1": 0.9024390243902439,
+    "positiveTop1": 0.8095238095238095,
+    "positives": 21,
+    "negatives": 20,
+    "recall": 0.8571428571428571,
+    "rejection": 1,
+    "medianMs": 1,
+    "p95Ms": 482,
+    "firstPassMedianMs": 315,
+    "repeatedMedianMs": 0,
+    "positiveMedianMs": 0,
+    "negativeMedianMs": 1,
+    "evaluated": 11.975609756097562,
+    "truncated": 0,
+    "byCategory": {
+      "exact": {
+        "total": 5,
+        "exact": 5,
+        "recall": 5
+      },
+      "reference-variant": {
+        "total": 5,
+        "exact": 5,
+        "recall": 5
+      },
+      "paraphrase": {
+        "total": 5,
+        "exact": 2,
+        "recall": 3
+      },
+      "multi-span": {
+        "total": 2,
+        "exact": 2,
+        "recall": 2
+      },
+      "negative": {
+        "total": 20,
+        "exact": 20,
+        "recall": 20
+      },
+      "noisy": {
+        "total": 1,
+        "exact": 1,
+        "recall": 1
+      },
+      "ambiguous": {
+        "total": 2,
+        "exact": 1,
+        "recall": 1
+      },
+      "orthography": {
+        "total": 1,
+        "exact": 1,
+        "recall": 1
+      }
+    }
+  },
+  "generatedAt": "2026-11-10T00:59:43.374Z"
+}

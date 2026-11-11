@@ -1,0 +1,413 @@
+[
+  {
+    "id": "analyze",
+    "description": "Analyze datasets and extract insights.",
+    "text": [
+      "Analyze the dataset",
+      "Examine the data",
+      "Run a data analysis",
+      "Review the dataset",
+      "I want a data analysis",
+      "Inspect the dataset"
+    ]
+  },
+  {
+    "id": "export",
+    "description": "Export data or results to a file.",
+    "text": [
+      "Export the results",
+      "Export the output",
+      "Write the results to a file",
+      "Export this information",
+      "I need an export of the results",
+      "Generate an export file",
+      "Save the output as a file"
+    ]
+  },
+  {
+    "id": "summarize",
+    "description": "Summarize a document or report.",
+    "text": [
+      "Summarize the report",
+      "Give me a summary",
+      "Summarize the document",
+      "Give me the main points",
+      "Provide a short summary",
+      "Summarize the content"
+    ]
+  },
+  {
+    "id": "filter",
+    "description": "Filter records using specified conditions.",
+    "text": [
+      "Filter the records",
+      "Filter the data",
+      "Show only matching rows",
+      "Apply a filter to the data",
+      "Show only relevant records",
+      "Narrow down the results",
+      "Filter this list"
+    ]
+  },
+  {
+    "id": "sort",
+    "description": "Sort records into a requested order.",
+    "text": [
+      "Sort the results",
+      "Order the items",
+      "Sort the list",
+      "Sort these records by name",
+      "Put the results in order",
+      "Sort the list alphabetically",
+      "Arrange the items"
+    ]
+  },
+  {
+    "id": "search",
+    "description": "Search documents and records.",
+    "text": [
+      "Search the documents",
+      "Find matching records",
+      "Look for a file",
+      "Find a document for me",
+      "Search for the file",
+      "Look up a specific record",
+      "Find the file in my documents"
+    ]
+  },
+  {
+    "id": "save",
+    "description": "Save a document or pending changes.",
+    "text": [
+      "Save the document",
+      "Save my changes",
+      "Store the current file",
+      "Save the changes I made",
+      "I want to save my work",
+      "Store my edits"
+    ]
+  },
+  {
+    "id": "open",
+    "description": "Open an existing file or document.",
+    "text": [
+      "Open the file",
+      "Open a document",
+      "Load the document",
+      "Can you open this document",
+      "Show me the file",
+      "I want to view this item",
+      "Load this file"
+    ]
+  },
+  {
+    "id": "delete",
+    "description": "Delete a record or document.",
+    "text": [
+      "Delete the item",
+      "Remove the record",
+      "Delete this file",
+      "Please remove this item",
+      "I want to delete a record",
+      "Erase this entry",
+      "Remove the selected file"
+    ]
+  },
+  {
+    "id": "rename",
+    "description": "Rename a file or document.",
+    "text": [
+      "Rename the file",
+      "Change the document name",
+      "Rename this item",
+      "Give this document a new name",
+      "I want to rename this file",
+      "Change the filename",
+      "Rename this document"
+    ]
+  },
+  {
+    "id": "translate",
+    "description": "Translate text or documents.",
+    "text": [
+      "Translate this text",
+      "Translate the document",
+      "Convert the text into another language",
+      "Translate the content for me",
+      "Put this into another language",
+      "Translate this document into English",
+      "I need a translation"
+    ]
+  },
+  {
+    "id": "compare",
+    "description": "Compare datasets, files or results.",
+    "text": [
+      "Compare the two files",
+      "Compare these results",
+      "Find differences between versions",
+      "Compare these documents",
+      "Show me the differences between versions",
+      "Check what changed",
+      "Compare these two records"
+    ]
+  },
+  {
+    "id": "schedule",
+    "description": "Schedule meetings and calendar events.",
+    "text": [
+      "Schedule a meeting",
+      "Add a calendar appointment",
+      "Schedule an event",
+      "Set up a meeting",
+      "Add an event to the calendar",
+      "Book a meeting",
+      "Schedule an appointment"
+    ]
+  },
+  {
+    "id": "remind",
+    "description": "Create reminders for future events.",
+    "text": [
+      "Remind me tomorrow",
+      "Set a reminder",
+      "Remind me later",
+      "Please remind me about this",
+      "I need a reminder",
+      "Set a reminder for tomorrow",
+      "Remind me later today"
+    ]
+  },
+  {
+    "id": "navigate",
+    "description": "Navigate to a page or screen.",
+    "text": [
+      "Go to the dashboard",
+      "Navigate to the home page",
+      "Open the main menu",
+      "Take me to the main screen",
+      "Show the home page",
+      "Go to the main dashboard",
+      "Open the homepage"
+    ]
+  },
+  {
+    "id": "calculate",
+    "description": "Calculate numerical results.",
+    "text": [
+      "Calculate the total",
+      "Compute the sum",
+      "Run a calculation",
+      "Work out the total",
+      "Add up these values",
+      "Calculate this expression",
+      "Find the total amount"
+    ]
+  },
+  {
+    "id": "help",
+    "description": "Show available commands and usage guidance.",
+    "text": [
+      "Show available commands",
+      "Help me use the application",
+      "Explain what I can do",
+      "How do I use this app",
+      "Show me how this works",
+      "I need some help",
+      "Explain the available features"
+    ]
+  },
+  {
+    "id": "settings",
+    "description": "Open application settings and preferences.",
+    "text": [
+      "Open the settings",
+      "Show preferences",
+      "Go to configuration",
+      "I want to change the settings",
+      "Open the preferences page",
+      "Show the app options",
+      "Go to the settings screen"
+    ]
+  },
+  {
+    "id": "dark-mode",
+    "description": "Enable the dark appearance theme.",
+    "text": [
+      "Enable dark mode",
+      "Switch to the dark theme",
+      "Turn on dark mode",
+      "Make the interface dark",
+      "Use a dark appearance",
+      "Set dark mode"
+    ]
+  },
+  {
+    "id": "light-mode",
+    "description": "Enable the light appearance theme.",
+    "text": [
+      "Enable light mode",
+      "Switch to the light theme",
+      "Turn off dark mode",
+      "Use the light theme",
+      "Make the interface bright",
+      "Switch to a light appearance",
+      "Set light mode"
+    ]
+  },
+  {
+    "id": "language",
+    "description": "Change the application language.",
+    "text": [
+      "Change the language",
+      "Set the interface language",
+      "Select another language",
+      "Set a different language",
+      "I want the interface in Spanish",
+      "Change the app language",
+      "Use another language"
+    ]
+  },
+  {
+    "id": "share",
+    "description": "Share a document with another person.",
+    "text": [
+      "Share the document",
+      "Send the file to someone",
+      "Share this item",
+      "Share this file with someone",
+      "Send this item to a colleague",
+      "Give another person access",
+      "I want to share this document"
+    ]
+  },
+  {
+    "id": "download",
+    "description": "Download a file to the device.",
+    "text": [
+      "Download the file",
+      "Save a local copy",
+      "Download the results",
+      "Download this file for me",
+      "I need to download a document",
+      "Get a copy of that file",
+      "Download the document to my computer"
+    ]
+  },
+  {
+    "id": "upload",
+    "description": "Upload a local file.",
+    "text": [
+      "Upload a file",
+      "Import a document",
+      "Choose a file to upload",
+      "Send a file from my computer",
+      "I want to upload this document",
+      "Add a local file",
+      "Upload a document from my device"
+    ]
+  },
+  {
+    "id": "create-task",
+    "description": "Create a task.",
+    "text": [
+      "Create a new task",
+      "Add a task to my list",
+      "Make a new to-do item",
+      "I need to create a task",
+      "Add something to my task list",
+      "Make a task for me",
+      "Write down a new to-do"
+    ]
+  },
+  {
+    "id": "create-note",
+    "description": "Create a note.",
+    "text": [
+      "Create a new note",
+      "Write a note",
+      "Add a note",
+      "I want to write a new note",
+      "Take a note for me",
+      "Start a new note",
+      "Write something in my notes"
+    ]
+  },
+  {
+    "id": "list-tasks",
+    "description": "Show existing tasks.",
+    "text": [
+      "Show all tasks",
+      "List my tasks",
+      "Open the task list",
+      "What tasks are on my list",
+      "Show the tasks I need to do",
+      "Let me see my tasks",
+      "Open my to-do list"
+    ]
+  },
+  {
+    "id": "list-notes",
+    "description": "Show existing notes.",
+    "text": [
+      "Show my notes",
+      "List all notes",
+      "Open the notes list",
+      "Let me read my notes",
+      "Show the notes I created",
+      "Open my saved notes",
+      "What notes do I have"
+    ]
+  },
+  {
+    "id": "print",
+    "description": "Print a document.",
+    "text": [
+      "Print the document",
+      "Send this to the printer",
+      "Print the current page",
+      "Print a copy of this file",
+      "I would like to print this page",
+      "Send the page to the printer"
+    ]
+  },
+  {
+    "id": "backup",
+    "description": "Create a backup of stored data.",
+    "text": [
+      "Back up the data",
+      "Create a backup",
+      "Save a backup copy",
+      "Make a backup of my files",
+      "Keep a safety copy of this data",
+      "Create a backup of these records",
+      "Back up my information"
+    ]
+  },
+  {
+    "id": "restore",
+    "description": "Restore data from a backup.",
+    "text": [
+      "Restore a backup",
+      "Recover saved data",
+      "Restore the previous backup",
+      "Bring back the backed-up data",
+      "I want to restore a backup",
+      "Recover a saved copy",
+      "Load the previous backup"
+    ]
+  },
+  {
+    "id": "archive",
+    "description": "Archive a document or record.",
+    "text": [
+      "Archive this item",
+      "Move the record to the archive",
+      "Archive the document",
+      "Move this item to the archive",
+      "Put this document in the archive",
+      "I want to archive this record",
+      "Archive this document"
+    ]
+  }
+]
