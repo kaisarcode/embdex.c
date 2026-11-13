@@ -14,4 +14,4 @@ Applications may choose different embedding models, segmentation algorithms,
 acceptance rules, or no text matching at all. These operations are independent
 of Embdex's vector search API.
 
-See [Public API](../api.md) and [Preparing corpora](../data-preparation.md).
+See [Public API](../api.md).

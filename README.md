@@ -48,7 +48,6 @@ but is not interpreted by the database.
 - [Public API](doc/api.md) - store, retrieve and search vectors
 - [CLI](doc/cli.md) - use Embdex from the command line
 - [Database format](doc/database-format.md) - portable storage
-- [Preparing reference data](doc/data-preparation.md) - design useful references
 
 ## Build
 
