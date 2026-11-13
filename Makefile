@@ -235,23 +235,35 @@ build-target: check-deps
 			LD_LIBRARY_PATH="$(OSXCROSS_ROOT)/lib:$${LD_LIBRARY_PATH:-}"; \
 			export PATH LD_LIBRARY_PATH ;; \
 	esac; \
+	compiler_args="-DCMAKE_C_COMPILER=$(TARGET_CC) -DCMAKE_CXX_COMPILER=$(TARGET_CXX)"; \
+	if [ "$$system" = Android ]; then compiler_args=""; fi; \
 	cmake_command=cmake; \
 	if [ "$$system" = Emscripten ]; then cmake_command="emcmake cmake"; fi; \
 	mkdir -p "$(BUILD_DIR)/$(TARGET)" || exit 1; \
 	configure_errors="$(BUILD_DIR)/$(TARGET)/configure.stderr"; \
-	$$cmake_command -S . -B "$(BUILD_DIR)/$(TARGET)" -G Ninja \
-		-DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_NAME="$$system" \
-		-DCMAKE_C_COMPILER="$(TARGET_CC)" \
-		-DCMAKE_CXX_COMPILER="$(TARGET_CXX)" \
-		-DCMAKE_AR="$$(command -v "$(TARGET_AR)")" \
-		-DCMAKE_C_FLAGS="$(TARGET_CFLAGS)" \
-		-DCMAKE_CXX_FLAGS="$(TARGET_CFLAGS)" \
-		-DKCDIST_DIR="$(KCDIST_DIR)" -DKC_TARGET="$(TARGET)" \
-		$$library_only \
-		-DKC_SHARED_FLAGS="$(TARGET_SHARED)" \
-		-DKC_SYSTEM_LIBS="$(TARGET_SYSTEM_LIBS)" \
-		$$extra > /dev/null 2> "$$configure_errors"; \
+	configure() { \
+		$$cmake_command -S . -B "$(BUILD_DIR)/$(TARGET)" -G Ninja -Wno-dev \
+			--no-warn-unused-cli \
+			-DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_NAME="$$system" \
+			$$compiler_args \
+			-DCMAKE_AR="$$(command -v "$(TARGET_AR)")" \
+			-DCMAKE_C_FLAGS="$(TARGET_CFLAGS)" \
+			-DCMAKE_CXX_FLAGS="$(TARGET_CFLAGS)" \
+			-DKCDIST_DIR="$(KCDIST_DIR)" -DKC_TARGET="$(TARGET)" \
+			$$library_only \
+			-DKC_SHARED_FLAGS="$(TARGET_SHARED)" \
+			-DKC_SYSTEM_LIBS="$(TARGET_SYSTEM_LIBS)" \
+			$$extra > /dev/null 2> "$$configure_errors"; \
+	}; \
+	configure; \
 	configure_status=$$?; \
+	if [ "$$configure_status" -ne 0 ] && \
+		grep -Fq 'KC_TARGET and KCDIST_DIR are required' "$$configure_errors"; then \
+		rm -rf "$(BUILD_DIR)/$(TARGET)/CMakeCache.txt" \
+			"$(BUILD_DIR)/$(TARGET)/CMakeFiles"; \
+		configure; \
+		configure_status=$$?; \
+	fi; \
 	if [ "$$configure_status" -ne 0 ]; then \
 		cat "$$configure_errors" >&2; \
 		exit "$$configure_status"; \
