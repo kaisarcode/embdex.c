@@ -72,7 +72,7 @@ git submodule update --init --recursive
 
 `make` also initializes missing submodules automatically. It invokes each
 library's Makefile to build `libhnsw`, `libkv` and `libmmap` for the requested
-target, then builds Embdex. Embdex does not link `libemb`.
+target, then builds Embdex.
 
 ```sh
 make                 # Native target
