@@ -154,7 +154,8 @@ wasm/wasm32:
 DEP_ROOT := lib/kaisarcode
 DEP_NAMES := hnsw mmap kv
 DEP_PATHS := $(foreach dep,$(DEP_NAMES),$(DEP_ROOT)/lib$(dep).c)
-DEP_LIBS = $(foreach dep,$(DEP_NAMES),$(DEP_ROOT)/lib$(dep).c/bin/$(TARGET)/lib$(dep).a)
+DEP_LIB_DIR = $(BUILD_DIR)/deps/$(TARGET)
+DEP_LIBS = $(foreach dep,$(DEP_NAMES),$(DEP_LIB_DIR)/lib$(dep).a)
 DEP_HEADERS := $(foreach dep,$(DEP_NAMES),$(DEP_ROOT)/lib$(dep).c/src/lib$(dep).h)
 DEP_INCLUDES := $(foreach dep,$(DEP_NAMES),-I$(DEP_ROOT)/lib$(dep).c/src)
 DEP_LINKS = $(DEP_LIBS) $(TARGET_SYSTEM_LIBS)
@@ -166,8 +167,20 @@ submodules:
 	done
 
 deps: submodules
+	@mkdir -p "$(DEP_LIB_DIR)"
 	@for name in $(DEP_NAMES); do \
-		$(MAKE) -s --no-print-directory -C "$(DEP_ROOT)/lib$$name.c" "$(TARGET)" || exit 1; \
+		log=$(mktemp) || exit 1; \
+		$(MAKE) -s --no-print-directory -C "$(DEP_ROOT)/lib$name.c" "$(TARGET)" > "$log" 2>&1; \
+		status=$?; \
+		sed '/^emcmake: cmake -S /d' "$log"; \
+		rm -f "$log"; \
+		[ "$status" -eq 0 ] || exit "$status"; \
+		source="$(DEP_ROOT)/lib$name.c/bin/$(TARGET)/lib$name.a"; \
+		target="$(DEP_LIB_DIR)/lib$name.a"; \
+		test -f "$source" || { echo "embdex: missing dependency for $(TARGET): $source" >&2; exit 1; }; \
+		if ! cmp -s "$source" "$target"; then \
+			cp "$source" "$target" || exit 1; \
+		fi; \
 	done
 
 OUT_DIR = $(BIN_DIR)/$(TARGET)
@@ -280,9 +293,9 @@ test:
 		"$(WASM_EMCXX)" -msimd128 -o "$(BUILD_DIR)/test-wasm/embdex-test.js" \
 			"$(BUILD_DIR)/test-wasm/embdex-test.o" \
 			"$(BIN_DIR)/wasm/wasm32/libembdex.a" \
-			"$(DEP_ROOT)/libhnsw.c/bin/wasm/wasm32/libhnsw.a" \
-			"$(DEP_ROOT)/libmmap.c/bin/wasm/wasm32/libmmap.a" \
-			"$(DEP_ROOT)/libkv.c/bin/wasm/wasm32/libkv.a" \
+			"$(BUILD_DIR)/deps/wasm/wasm32/libhnsw.a" \
+			"$(BUILD_DIR)/deps/wasm/wasm32/libmmap.a" \
+			"$(BUILD_DIR)/deps/wasm/wasm32/libkv.a" \
 			-lm -sINITIAL_MEMORY=268435456 -sSTACK_SIZE=4194304 || exit 1; \
 		"$(if $(EMSDK_NODE),$(EMSDK_NODE),$(WASM_NODE))" src/testjs.mjs; \
 	elif [ -n "$(filter wine,$(MAKECMDGOALS))" ]; then \
