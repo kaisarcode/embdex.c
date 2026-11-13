@@ -56,8 +56,7 @@ the third argument; passing null removes metadata without removing vectors.
 `del` removes the Record, all its references and its metadata. The optional
 search threshold follows the collection's distance metric. The low-level
 search returns reference matches; consumers can group them by Record ID,
-preserving the best similarity score. In the browser demo, Top-N counts
-distinct Records, not reference phrases.
+preserving the best similarity score.
 
 `records(collection, {limit, offset, filter})` lists distinct Record IDs
 in lexical order. It returns `{total, limit, offset, records}`, where
@@ -147,5 +146,4 @@ In C, pass NULL for the model argument when no metadata is needed.
 For text data, the application produces a `Float32Array` with libemb,
 llama.cpp or another provider and passes it to `set` or `search`.
 Caching, preprocessing, tokenization and multi-window matching are
-application responsibilities. See the [browser demo](../demo/README.md)
-for an example using libemb.
+application responsibilities.

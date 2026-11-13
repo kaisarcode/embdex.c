@@ -69,7 +69,7 @@ SUPPORTED_TARGETS := $(LINUX_TARGETS) $(WINDOWS_TARGETS) \
     $(MACOS_TARGETS) $(IOS_TARGETS) $(ANDROID_TARGETS) $(WASM_TARGETS)
 
 .DEFAULT_GOAL := $(NATIVE_TARGET)
-.PHONY: all test wine wasm clean build-target check-deps demo-assets $(SUPPORTED_TARGETS)
+.PHONY: all test wine wasm clean build-target check-deps $(SUPPORTED_TARGETS)
 
 all: $(SUPPORTED_TARGETS)
 
@@ -152,30 +152,6 @@ wasm/wasm32:
 		TARGET_AR="$(WASM_EMAR)" \
 		TARGET_EXT=mjs TARGET_CFLAGS="-msimd128" TARGET_SYSTEM_LIBS="-lm" \
 		TARGET_SHARED="--no-entry -msimd128 -sMODULARIZE=1 -sEXPORT_ES6=1 -sALLOW_MEMORY_GROWTH=1 -sALLOW_TABLE_GROWTH=1 -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=UTF8ToString,stringToUTF8,lengthBytesUTF8,getValue,setValue,HEAPU8,HEAPF32,addFunction,removeFunction,FS -sINITIAL_MEMORY=268435456 -sSTACK_SIZE=4194304 -sEXPORTED_FUNCTIONS=_kc_embdex_strerror,_kc_embdex_version,_kc_embdex_db_open,_kc_embdex_db_collection,_kc_embdex_db_collection_count,_kc_embdex_db_collection_name,_kc_embdex_db_set,_kc_embdex_db_del,_kc_embdex_db_get,_kc_embdex_db_meta_set,_kc_embdex_db_meta_get,_kc_embdex_db_records,_kc_embdex_db_search,_kc_embdex_db_export,_kc_embdex_db_close,_kc_embdex_db_dimension,_kc_embdex_db_metric,_kc_embdex_db_open_file,_kc_embdex_db_save,_malloc,_free"
-	@mkdir -p demo/runtime
-	@for file in libembdex.js libembdex.mjs libembdex.wasm; do \
-		source="$(BIN_DIR)/wasm/wasm32/$$file"; \
-		target="demo/runtime/$$file"; \
-		test -f "$$source" || { \
-			echo "embdex: missing WASM artifact $$source" >&2; exit 1; \
-		}; \
-		if ! cmp -s "$$source" "$$target"; then \
-			cp "$$source" "$$target" || exit 1; \
-		fi; \
-	done
-demo-assets:
-	@mkdir -p demo/runtime
-	@for file in libemb.js libemb.mjs libemb.wasm; do \
-		source="$(KCDIST_DIR)/wasm-wasm32/$$file"; \
-		target="demo/runtime/$$file"; \
-		test -f "$$source" || { \
-			echo "embdex demo: missing precompiled libemb WASM artifact $$source" >&2; exit 1; \
-		}; \
-		if ! cmp -s "$$source" "$$target"; then \
-			cp "$$source" "$$target" || exit 1; \
-		fi; \
-	done
-
 DEP_HNSW = $(KCDIST_DIR)/$(subst /,-,$(TARGET))
 DEP_MMAP = $(KCDIST_DIR)/$(subst /,-,$(TARGET))
 DEP_KV = $(KCDIST_DIR)/$(subst /,-,$(TARGET))

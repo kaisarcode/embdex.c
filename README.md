@@ -54,7 +54,6 @@ but is not interpreted by the database.
 - [CLI](doc/cli.md) - use Embdex from the command line
 - [Database format](doc/database-format.md) - portable storage
 - [Preparing reference data](doc/data-preparation.md) - design useful references
-- [Browser playground](demo/README.md) - use libemb with Embdex in the browser
 
 ## Build
 
@@ -66,8 +65,7 @@ make
 make test
 ```
 
-The browser playground separately includes `libemb` to generate example
-vectors. Use `make test wasm` for the WebAssembly build and tests.
+Use `make test wasm` for the WebAssembly build and tests.
 
 ## License
 

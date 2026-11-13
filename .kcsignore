@@ -2,7 +2,6 @@
 bin/
 lib/
 dist/
-demo/
 .build
 PLAN.md
 HANDOVER.md

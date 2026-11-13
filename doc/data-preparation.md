@@ -76,13 +76,6 @@ A focused corpus reduces competition between unrelated references, but
 number of evaluated windows can still dominate the cost. Measure both
 quality and latency in the actual scoped retrieval flow.
 
-The playground's combined English and Spanish corpora deliberately mix
-many capabilities to test interference and robustness. They are **stress
-fixtures, not recommended production corpus layouts**. Benchmark the
-realistic focused corpora separately, then use mixed-collection tests as an
-additional diagnostic. Do not add references to unrelated collections just
-to raise the playground's aggregate score.
-
 ## Measure the contribution of each phrase
 
 Maintain a **held-out** evaluation set with expected record IDs. If your
@@ -117,8 +110,6 @@ Curate iteratively, in both directions:
 Adding a reference can change nearest-neighbor rankings for other IDs.
 Measure both improvements and regressions in the intended collection.
 
-The browser playground uses `bge-small-en-v1.5` through `libemb` as one
-example embedding provider. Embdex itself accepts vectors from any provider.
 Compare languages separately, using the model selected by your application.
 
 ## Prepare and publish
@@ -139,9 +130,3 @@ coordinates must match the embedding model used for queries. The resulting
 binary stores references, vectors and indexes, so applications can load it
 without regenerating reference vectors.
 
-The browser playground distributes prebuilt databases alongside its JSON
-source corpora. Its `demo/pack-databases.mjs` script can repack **existing**
-prepared vectors, but cannot generate vectors for new references. Generate
-those vectors externally before adding references. When source data changes,
-keep the matching published `.bin` synchronized, rerun the relevant benchmark
-and refresh the browser cache.
