@@ -1,11 +1,10 @@
 ## Makefile
-## Summary: Cross-compiles embdex using precompiled target-matched kclibs.
+## Summary: Cross-compiles embdex with its source dependencies.
 ##
 ## Author:  KaisarCode
 ## Website: https://kaisarcode.com
 ## License: https://www.gnu.org/licenses/lgpl-3.0.html
 
-KCDIST_DIR ?=
 BIN_DIR := bin
 BUILD_DIR := .build
 WINE ?= wine
@@ -69,7 +68,7 @@ SUPPORTED_TARGETS := $(LINUX_TARGETS) $(WINDOWS_TARGETS) \
     $(MACOS_TARGETS) $(IOS_TARGETS) $(ANDROID_TARGETS) $(WASM_TARGETS)
 
 .DEFAULT_GOAL := $(NATIVE_TARGET)
-.PHONY: all test wine wasm clean build-target check-deps $(SUPPORTED_TARGETS)
+.PHONY: all test wine wasm clean build-target check-deps submodules deps $(SUPPORTED_TARGETS)
 
 all: $(SUPPORTED_TARGETS)
 
@@ -152,18 +151,25 @@ wasm/wasm32:
 		TARGET_AR="$(WASM_EMAR)" \
 		TARGET_EXT=mjs TARGET_CFLAGS="-msimd128" TARGET_SYSTEM_LIBS="-lm" \
 		TARGET_SHARED="--no-entry -msimd128 -sMODULARIZE=1 -sEXPORT_ES6=1 -sALLOW_MEMORY_GROWTH=1 -sALLOW_TABLE_GROWTH=1 -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=UTF8ToString,stringToUTF8,lengthBytesUTF8,getValue,setValue,HEAPU8,HEAPF32,addFunction,removeFunction,FS -sINITIAL_MEMORY=268435456 -sSTACK_SIZE=4194304 -sEXPORTED_FUNCTIONS=_kc_embdex_strerror,_kc_embdex_version,_kc_embdex_db_open,_kc_embdex_db_collection,_kc_embdex_db_collection_count,_kc_embdex_db_collection_name,_kc_embdex_db_set,_kc_embdex_db_del,_kc_embdex_db_get,_kc_embdex_db_meta_set,_kc_embdex_db_meta_get,_kc_embdex_db_records,_kc_embdex_db_search,_kc_embdex_db_export,_kc_embdex_db_close,_kc_embdex_db_dimension,_kc_embdex_db_metric,_kc_embdex_db_open_file,_kc_embdex_db_save,_malloc,_free"
-DEP_HNSW = $(KCDIST_DIR)/$(subst /,-,$(TARGET))
-DEP_MMAP = $(KCDIST_DIR)/$(subst /,-,$(TARGET))
-DEP_KV = $(KCDIST_DIR)/$(subst /,-,$(TARGET))
-DEP_DIRS = $(DEP_HNSW) $(DEP_MMAP) $(DEP_KV)
-DEP_LIBS = $(DEP_HNSW)/libhnsw.a \
-    $(DEP_MMAP)/libmmap.a \
-    $(DEP_KV)/libkv.a
-DEP_HEADERS = $(DEP_HNSW)/libhnsw.h \
-    $(DEP_MMAP)/libmmap.h \
-    $(DEP_KV)/libkv.h
-DEP_INCLUDES = $(addprefix -I,$(DEP_DIRS))
+DEP_ROOT := lib/kaisarcode
+DEP_NAMES := hnsw mmap kv
+DEP_PATHS := $(foreach dep,$(DEP_NAMES),$(DEP_ROOT)/lib$(dep).c)
+DEP_LIBS = $(foreach dep,$(DEP_NAMES),$(DEP_ROOT)/lib$(dep).c/bin/$(TARGET)/lib$(dep).a)
+DEP_HEADERS := $(foreach dep,$(DEP_NAMES),$(DEP_ROOT)/lib$(dep).c/src/lib$(dep).h)
+DEP_INCLUDES := $(foreach dep,$(DEP_NAMES),-I$(DEP_ROOT)/lib$(dep).c/src)
 DEP_LINKS = $(DEP_LIBS) $(TARGET_SYSTEM_LIBS)
+
+submodules:
+	@git submodule update --init --recursive -- $(DEP_PATHS)
+	@for path in $(DEP_PATHS); do \
+		test -f "$$path/Makefile" || { echo "embdex: missing submodule $$path" >&2; exit 1; }; \
+	done
+
+deps: submodules
+	@for name in $(DEP_NAMES); do \
+		$(MAKE) -s --no-print-directory -C "$(DEP_ROOT)/lib$$name.c" "$(TARGET)" || exit 1; \
+	done
+
 OUT_DIR = $(BIN_DIR)/$(TARGET)
 OUT_SHARED = $(OUT_DIR)/libembdex.$(TARGET_EXT)
 OUT_STATIC = $(OUT_DIR)/libembdex.a
@@ -172,8 +178,7 @@ OUT_OBJECT = $(BUILD_DIR)/$(TARGET)/libembdex.o
 PARSON_OBJECT = $(BUILD_DIR)/$(TARGET)/parson.o
 TARGET_PRODUCT = $(if $(filter ios/% iossim/%,$(TARGET)),$(OUT_STATIC),$(if $(filter wasm/%,$(TARGET)),$(OUT_SHARED),$(OUT_CLI)))
 
-check-deps:
-	@test -n "$(KCDIST_DIR)" || { echo "embdex: set KCDIST_DIR to the precompiled kclib distribution" >&2; exit 1; }
+check-deps: deps
 	@command -v "$(TARGET_CC)" >/dev/null 2>&1 || { echo "embdex: missing target compiler $(TARGET_CC)" >&2; exit 1; }
 	@command -v "$(TARGET_CXX)" >/dev/null 2>&1 || { echo "embdex: missing target C++ linker $(TARGET_CXX)" >&2; exit 1; }
 	@command -v "$(TARGET_AR)" >/dev/null 2>&1 || { echo "embdex: missing target archiver $(TARGET_AR)" >&2; exit 1; }
@@ -225,7 +230,7 @@ build-target: check-deps
 			-DCMAKE_AR="$$(command -v "$(TARGET_AR)")" \
 			-DCMAKE_C_FLAGS="$(TARGET_CFLAGS)" \
 			-DCMAKE_CXX_FLAGS="$(TARGET_CFLAGS)" \
-			-DKCDIST_DIR="$(KCDIST_DIR)" -DKC_TARGET="$(TARGET)" \
+			-DKC_TARGET="$(TARGET)" \
 			$$library_only \
 			-DKC_SHARED_FLAGS="$(TARGET_SHARED)" \
 			-DKC_SYSTEM_LIBS="$(TARGET_SYSTEM_LIBS)" \
@@ -233,13 +238,6 @@ build-target: check-deps
 	}; \
 	configure; \
 	configure_status=$$?; \
-	if [ "$$configure_status" -ne 0 ] && \
-		grep -Fq 'KC_TARGET and KCDIST_DIR are required' "$$configure_errors"; then \
-		rm -rf "$(BUILD_DIR)/$(TARGET)/CMakeCache.txt" \
-			"$(BUILD_DIR)/$(TARGET)/CMakeFiles"; \
-		configure; \
-		configure_status=$$?; \
-	fi; \
 	if [ "$$configure_status" -ne 0 ]; then \
 		cat "$$configure_errors" >&2; \
 		exit "$$configure_status"; \
@@ -260,7 +258,7 @@ build-target: check-deps
 $(BUILD_DIR)/test/embdex-test: src/test.c src/libembdex.h $(BIN_DIR)/$(NATIVE_TARGET)/libembdex.$(NATIVE_EXT)
 	@mkdir -p "$(BUILD_DIR)/test"
 	@$(CC) -std=c11 -O2 -Wall -Wextra -Werror -DKC_TEST_VERSION=\"$(KC_VERSION)\" -Isrc \
-		-I"$(KCDIST_DIR)/$(subst /,-,$(NATIVE_TARGET))" \
+		$(DEP_INCLUDES) \
 		-o "$@" src/test.c -L"$(BIN_DIR)/$(NATIVE_TARGET)" \
 		-lembdex
 
@@ -278,13 +276,13 @@ test:
 		$(MAKE) -s --no-print-directory wasm/wasm32 || exit 1; \
 		mkdir -p "$(BUILD_DIR)/test-wasm" || exit 1; \
 		"$(WASM_EMCC)" -std=c11 -O2 -msimd128 -Wall -Wextra -Werror -DKC_TEST_VERSION=\"$(KC_VERSION)\" -Isrc \
-			-I"$(KCDIST_DIR)/wasm-wasm32" -c -o "$(BUILD_DIR)/test-wasm/embdex-test.o" src/test.c || exit 1; \
+			$(DEP_INCLUDES) -c -o "$(BUILD_DIR)/test-wasm/embdex-test.o" src/test.c || exit 1; \
 		"$(WASM_EMCXX)" -msimd128 -o "$(BUILD_DIR)/test-wasm/embdex-test.js" \
 			"$(BUILD_DIR)/test-wasm/embdex-test.o" \
 			"$(BIN_DIR)/wasm/wasm32/libembdex.a" \
-			"$(KCDIST_DIR)/wasm-wasm32/libhnsw.a" \
-			"$(KCDIST_DIR)/wasm-wasm32/libmmap.a" \
-			"$(KCDIST_DIR)/wasm-wasm32/libkv.a" \
+			"$(DEP_ROOT)/libhnsw.c/bin/wasm/wasm32/libhnsw.a" \
+			"$(DEP_ROOT)/libmmap.c/bin/wasm/wasm32/libmmap.a" \
+			"$(DEP_ROOT)/libkv.c/bin/wasm/wasm32/libkv.a" \
 			-lm -sINITIAL_MEMORY=268435456 -sSTACK_SIZE=4194304 || exit 1; \
 		"$(if $(EMSDK_NODE),$(EMSDK_NODE),$(WASM_NODE))" src/testjs.mjs; \
 	elif [ -n "$(filter wine,$(MAKECMDGOALS))" ]; then \
@@ -295,6 +293,7 @@ test:
 			! command -v "$(WINE_X86_64_CXX)" >/dev/null 2>&1; then \
 			echo "Missing Windows cross-compilers" >&2; exit 1; \
 		fi; \
+		$(MAKE) -s --no-print-directory windows/x86_64 || exit 1; \
 		for file in libembdex.dll libembdex.dll.a embdex.exe; do \
 			if [ ! -f "$(BIN_DIR)/windows/x86_64/$$file" ]; then \
 				echo "Missing Windows artifact: $$file; run make windows/x86_64" >&2; \
@@ -303,7 +302,7 @@ test:
 		done; \
 		mkdir -p "$(BUILD_DIR)/test-wine" || exit 1; \
 		"$(WINE_X86_64_CC)" -std=c11 -O2 -Wall -Wextra -Werror -DKC_TEST_VERSION=\"$(KC_VERSION)\" -Isrc \
-			-I"$(KCDIST_DIR)/windows-x86_64" -o "$(BUILD_DIR)/test-wine/embdex-test.exe" src/test.c \
+			$(DEP_INCLUDES) -o "$(BUILD_DIR)/test-wine/embdex-test.exe" src/test.c \
 			-L"$(BIN_DIR)/windows/x86_64" -lembdex \
 			|| exit 1; \
 		cp "$(BIN_DIR)/windows/x86_64/libembdex.dll" \

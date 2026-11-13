@@ -57,15 +57,33 @@ but is not interpreted by the database.
 
 ## Build
 
-Supply the precompiled `libhnsw`, `libkv` and `libmmap` libraries for
-your target in `KCDIST_DIR`. Embdex itself does not link `libemb`.
+Clone Embdex with its Git submodules:
 
 ```sh
-make
-make test
+git clone --recurse-submodules https://gitlab.com/kaisarcode/embdex.c.git
+cd embdex.c
 ```
 
-Use `make test wasm` for the WebAssembly build and tests.
+If you already cloned the repository, initialize its submodules:
+
+```sh
+git submodule update --init --recursive
+```
+
+`make` also initializes missing submodules automatically. It invokes each
+library's Makefile to build `libhnsw`, `libkv` and `libmmap` for the requested
+target, then builds Embdex. Embdex does not link `libemb`.
+
+```sh
+make                 # Native target
+make all             # All supported targets
+make test            # Native tests
+make test wine       # Windows tests using Wine
+make test wasm       # WebAssembly tests
+```
+
+Build products remain under `bin/<platform>/<architecture>/`. The appropriate
+toolchains must be available for each requested target.
 
 ## License
 

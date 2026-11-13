@@ -1,5 +1,5 @@
 # CMakeLists.txt
-# Summary: Cross-platform build for embdex using precompiled kclibs.
+# Summary: Cross-platform build for embdex with source dependencies.
 #
 # Author:  KaisarCode
 # Website: https://kaisarcode.com
@@ -21,11 +21,9 @@ endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json")
 
-if(NOT KC_TARGET OR NOT KCDIST_DIR)
-    message(FATAL_ERROR "KC_TARGET and KCDIST_DIR are required")
+if(NOT KC_TARGET)
+    message(FATAL_ERROR "KC_TARGET is required")
 endif()
-string(REPLACE "/" "-" KC_TARGET_DIR "${KC_TARGET}")
-set(KC_DEP_DIR "${KCDIST_DIR}/${KC_TARGET_DIR}")
 set(KC_OUTPUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/bin/${KC_TARGET}")
 file(MAKE_DIRECTORY "${KC_OUTPUT_DIR}")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${KC_OUTPUT_DIR}")
@@ -34,15 +32,18 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${KC_OUTPUT_DIR}")
 
 set(KC_DEPENDENCIES hnsw mmap kv)
 set(KC_LIBS)
+set(KC_DEP_INCLUDES)
 foreach(dependency IN LISTS KC_DEPENDENCIES)
-    set(header "${KC_DEP_DIR}/lib${dependency}.h")
-    set(library "${KC_DEP_DIR}/lib${dependency}.a")
+    set(root "${CMAKE_CURRENT_SOURCE_DIR}/lib/kaisarcode/lib${dependency}.c")
+    set(header "${root}/src/lib${dependency}.h")
+    set(library "${root}/bin/${KC_TARGET}/lib${dependency}.a")
     if(NOT EXISTS "${header}" OR NOT EXISTS "${library}")
-        message(FATAL_ERROR "Missing precompiled dependency for ${KC_TARGET}: ${dependency}")
+        message(FATAL_ERROR "Missing dependency for ${KC_TARGET}: ${dependency}")
     endif()
+    list(APPEND KC_DEP_INCLUDES "${root}/src")
     list(APPEND KC_LIBS "${library}")
 endforeach()
-include_directories(src "${KC_DEP_DIR}" lib/parson)
+include_directories(src ${KC_DEP_INCLUDES} lib/parson)
 separate_arguments(KC_LINK_FLAGS NATIVE_COMMAND "${KC_SHARED_FLAGS}")
 if(WIN32)
     # CMake generates the import library in KC_OUTPUT_DIR.

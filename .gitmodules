@@ -1,0 +1,9 @@
+[submodule "lib/kaisarcode/libhnsw.c"]
+	path = lib/kaisarcode/libhnsw.c
+	url = https://gitlab.com/kaisarcode/libhnsw.c.git
+[submodule "lib/kaisarcode/libkv.c"]
+	path = lib/kaisarcode/libkv.c
+	url = https://gitlab.com/kaisarcode/libkv.c.git
+[submodule "lib/kaisarcode/libmmap.c"]
+	path = lib/kaisarcode/libmmap.c
+	url = https://gitlab.com/kaisarcode/libmmap.c.git
