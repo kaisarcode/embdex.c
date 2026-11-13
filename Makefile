@@ -234,8 +234,10 @@ build-target: check-deps
 			export PATH LD_LIBRARY_PATH ;; \
 	esac; \
 	cmake_command=cmake; \
-	if [ "$$system" = Emscripten ]; then cmake_command="emcmake cmake"; fi; \
-	$$cmake_command -S . -B "$(BUILD_DIR)/$(TARGET)" -G Ninja \
+	if [ "$system" = Emscripten ]; then cmake_command="emcmake cmake"; fi; \
+	mkdir -p "$(BUILD_DIR)/$(TARGET)" || exit 1; \
+	configure_errors="$(BUILD_DIR)/$(TARGET)/configure.stderr"; \
+	$cmake_command -S . -B "$(BUILD_DIR)/$(TARGET)" -G Ninja \
 		-DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_NAME="$$system" \
 		-DCMAKE_C_COMPILER="$(TARGET_CC)" \
 		-DCMAKE_CXX_COMPILER="$(TARGET_CXX)" \
@@ -246,7 +248,18 @@ build-target: check-deps
 		-DKC_LIBRARY_ONLY="$(TARGET_LIBRARY_ONLY)" \
 		-DKC_SHARED_FLAGS="$(TARGET_SHARED)" \
 		-DKC_SYSTEM_LIBS="$(TARGET_SYSTEM_LIBS)" \
-		$$extra > /dev/null || exit 1; \
+		$extra > /dev/null 2> "$configure_errors"; \
+	configure_status=$?; \
+	if [ "$configure_status" -ne 0 ]; then \
+		cat "$configure_errors" >&2; \
+		exit "$configure_status"; \
+	fi; \
+	if [ "$system" = Emscripten ]; then \
+		sed '/^emcmake: cmake -S /d' "$configure_errors" >&2; \
+	else \
+		cat "$configure_errors" >&2; \
+	fi; \
+	rm -f "$configure_errors"; \
 	cmake --build "$(BUILD_DIR)/$(TARGET)" || exit 1
 	@if [ "$(TARGET)" = "wasm/wasm32" ]; then \
 		cp "src/libembdex.js" "$(OUT_DIR)/libembdex.js" && \
