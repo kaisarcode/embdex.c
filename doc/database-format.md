@@ -109,4 +109,3 @@ serializes the relevant in-memory graph and collection to create an atomic
 staged state. Large shifts in serialized layouts can cause many pages to differ.
 
 Each Collection has one ANN graph.
-
