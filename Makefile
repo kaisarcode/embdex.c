@@ -170,9 +170,11 @@ deps: submodules
 	@mkdir -p "$(DEP_LIB_DIR)"
 	@for name in $(DEP_NAMES); do \
 		log=$$(mktemp) || exit 1; \
+		printf '==> lib%s $(TARGET)\n' "$$name"; \
 		$(MAKE) -s --no-print-directory -C "$(DEP_ROOT)/lib$$name.c" "$(TARGET)" > "$$log" 2>&1; \
 		status=$$?; \
-		sed '/^emcmake: cmake -S /d' "$$log"; \
+		sed -e '/^emcmake: cmake -S /d' \
+			-e "s|^OK $(TARGET)$$|OK lib$$name $(TARGET)|" "$$log"; \
 		rm -f "$$log"; \
 		[ "$$status" -eq 0 ] || exit "$$status"; \
 		source="$(DEP_ROOT)/lib$$name.c/bin/$(TARGET)/lib$$name.a"; \
@@ -200,6 +202,7 @@ check-deps: deps
 	done
 
 build-target: check-deps
+	@echo "==> embdex $(TARGET)"
 	@mkdir -p "$(OUT_DIR)"
 	@case "$(TARGET)" in \
 		linux/*) system=Linux ;; \
@@ -266,7 +269,7 @@ build-target: check-deps
 		cp "src/libembdex.js" "$(OUT_DIR)/libembdex.js" && \
 		printf '%s\n' '{"type":"module"}' > "$(OUT_DIR)/package.json"; \
 	fi
-	@echo "OK $(TARGET)"
+	@echo "OK embdex $(TARGET)"
 
 $(BUILD_DIR)/test/embdex-test: src/test.c src/libembdex.h $(BIN_DIR)/$(NATIVE_TARGET)/libembdex.$(NATIVE_EXT)
 	@mkdir -p "$(BUILD_DIR)/test"
