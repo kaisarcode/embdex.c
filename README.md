@@ -1,5 +1,7 @@
 # Embdex
 
+<p align="center"><img src="logo.svg" alt="Embdex logo" width="420"></p>
+
 Embdex is a small, portable and embeddable vector database for storing,
 organizing and searching vectors by similarity. It supports independent
 collections, mutable records, multiple references per record and persistent
