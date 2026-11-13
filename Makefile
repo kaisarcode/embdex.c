@@ -217,15 +217,27 @@ build-target: check-deps
 		*) echo "Unsupported target: $(TARGET)" >&2; exit 1 ;; \
 	esac; \
 	extra=""; \
+	warning_args=""; \
 	case "$(TARGET)" in \
 		android/*) \
 			case "$(TARGET)" in \
 				android/aarch64) abi=arm64-v8a ;; \
 				android/armv7) abi=armeabi-v7a ;; \
 			esac; \
-			extra="-DCMAKE_TOOLCHAIN_FILE=$(ANDROID_HOME)/ndk/$(NDK_VERSION)/build/cmake/android.toolchain.cmake -DANDROID_ABI=$$abi -DANDROID_PLATFORM=android-21" ;; \
+			warning_args="-Wno-dev"; \
+			if [ ! -f "$(BUILD_DIR)/$(TARGET)/CMakeCache.txt" ]; then \
+				extra="-DCMAKE_TOOLCHAIN_FILE=$(ANDROID_HOME)/ndk/$(NDK_VERSION)/build/cmake/android.toolchain.cmake -DANDROID_ABI=$$abi -DANDROID_PLATFORM=android-21"; \
+			fi ;; \
 		ios/*|iossim/*) \
 			extra="-DCMAKE_OSX_SYSROOT=$(TARGET_SDK) -DCMAKE_OSX_DEPLOYMENT_TARGET=$(IOS_DEPLOYMENT_TARGET)" ;; \
+	esac; \
+	case "$(TARGET)" in \
+		wasm/*) library_only="" ;; \
+		*) library_only="-DKC_LIBRARY_ONLY=$(TARGET_LIBRARY_ONLY)" ;; \
+	esac; \
+	case "$(TARGET)" in \
+		android/*) compiler_args=""; system_args="" ;; \
+		*) compiler_args="-DCMAKE_C_COMPILER=$(TARGET_CC) -DCMAKE_CXX_COMPILER=$(TARGET_CXX)"; system_args="-DCMAKE_SYSTEM_NAME=$$system" ;; \
 	esac; \
 	case "$(TARGET)" in \
 		macos/*|ios/*|iossim/*) \
@@ -236,17 +248,16 @@ build-target: check-deps
 	cmake_command=cmake; \
 	if [ "$$system" = Emscripten ]; then cmake_command="emcmake cmake"; fi; \
 	$$cmake_command -S . -B "$(BUILD_DIR)/$(TARGET)" -G Ninja \
-		-DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_NAME="$$system" \
-		-DCMAKE_C_COMPILER="$(TARGET_CC)" \
-		-DCMAKE_CXX_COMPILER="$(TARGET_CXX)" \
+		-DCMAKE_BUILD_TYPE=Release $$system_args \
+		$$compiler_args \
 		-DCMAKE_AR="$$(command -v "$(TARGET_AR)")" \
 		-DCMAKE_C_FLAGS="$(TARGET_CFLAGS)" \
 		-DCMAKE_CXX_FLAGS="$(TARGET_CFLAGS)" \
 		-DKCDIST_DIR="$(KCDIST_DIR)" -DKC_TARGET="$(TARGET)" \
-		-DKC_LIBRARY_ONLY="$(TARGET_LIBRARY_ONLY)" \
+		$$library_only \
 		-DKC_SHARED_FLAGS="$(TARGET_SHARED)" \
 		-DKC_SYSTEM_LIBS="$(TARGET_SYSTEM_LIBS)" \
-		$$extra > /dev/null || exit 1; \
+		$$warning_args $$extra > /dev/null || exit 1; \
 	cmake --build "$(BUILD_DIR)/$(TARGET)" || exit 1
 	@if [ "$(TARGET)" = "wasm/wasm32" ]; then \
 		cp "src/libembdex.js" "$(OUT_DIR)/libembdex.js" && \
