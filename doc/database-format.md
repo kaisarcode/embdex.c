@@ -113,10 +113,6 @@ many pages to differ.
 
 Each Collection has one ANN graph.
 
-The current format is the only supported database representation. There is
-no migration reader or backward-compatibility layer for previous development
-snapshots.
-
 ## Verification
 
 The source suite contains cases for collection isolation, record replacement and
