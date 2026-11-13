@@ -224,7 +224,7 @@ build-target: check-deps
 				android/aarch64) abi=arm64-v8a ;; \
 				android/armv7) abi=armeabi-v7a ;; \
 			esac; \
-			extra="-Wno-deprecated -DCMAKE_TOOLCHAIN_FILE=$(ANDROID_HOME)/ndk/$(NDK_VERSION)/build/cmake/android.toolchain.cmake -DANDROID_ABI=$$abi -DANDROID_PLATFORM=android-21" ;; \
+			extra="-DCMAKE_TOOLCHAIN_FILE=$(ANDROID_HOME)/ndk/$(NDK_VERSION)/build/cmake/android.toolchain.cmake -DANDROID_ABI=$$abi -DANDROID_PLATFORM=android-21" ;; \
 		ios/*|iossim/*) \
 			extra="-DCMAKE_OSX_SYSROOT=$(TARGET_SDK) -DCMAKE_OSX_DEPLOYMENT_TARGET=$(IOS_DEPLOYMENT_TARGET)"; \
 			library_only="-DKC_LIBRARY_ONLY=1" ;; \
