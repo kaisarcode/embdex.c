@@ -129,4 +129,3 @@ The two-dimensional values are illustrative. Production vector dimensions and
 coordinates must match the embedding model used for queries. The resulting
 binary stores references, vectors and indexes, so applications can load it
 without regenerating reference vectors.
-
