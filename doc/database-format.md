@@ -91,10 +91,10 @@ synchronization before reporting success. Actual power-loss guarantees
 depend on platform and filesystem behavior, particularly directory metadata
 synchronization after rename.
 
-The current protocol assumes **one writer per database file**. It does not
-implement process locks, concurrent-writer conflict detection or a general
-transaction scheduler. Readers that reopen a file recover the last complete
-verified state; already-open database handles retain their own snapshots.
+Each database file supports one writer. There are no process locks or
+concurrent-writer conflict detection. Readers that reopen a file recover the
+last complete verified state; already-open database handles retain their own
+snapshots.
 Corrupted complete frames are rejected. The checksum detects accidental
 corruption and is not a cryptographic authenticity mechanism.
 
@@ -104,19 +104,9 @@ browser storage is the application's explicit persistence choice.
 
 ## Limits and performance
 
-The journal writes changed 4 KiB regions of the serialized snapshot. This
-reduces written bytes when changes are localized, but a mutation currently
-serializes the relevant in-memory graph and collection in order to create
-an atomic staged state. It is not an O(1) mutation and does not claim
-fixed write amplification. Large shifts in serialized layouts can cause
-many pages to differ.
+The journal writes changed 4 KiB regions of the serialized snapshot. A mutation
+serializes the relevant in-memory graph and collection to create an atomic
+staged state. Large shifts in serialized layouts can cause many pages to differ.
 
 Each Collection has one ANN graph.
 
-## Verification
-
-The source suite contains cases for collection isolation, record replacement and
-deletion, vector similarity search, export/open, CLI persistence and interrupted
-append recovery. A passing source review is not an executed test run; the
-native, Wine and WASM builds must each be executed before treating portability
-and crash behavior as independently validated.

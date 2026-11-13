@@ -87,6 +87,4 @@ embdex del database.bin --collection products --id boots
 The first command deletes only metadata; the second removes the Record,
 including its metadata and every reference.
 
-Use `embdex --help` for all options. No CLI operation vectorizes text,
-parses commands or performs multi-span matching. Applications may
-compose Embdex with other tools, but such behavior is not built in.
+Use `embdex --help` for all options.

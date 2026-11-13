@@ -63,13 +63,8 @@ indexes rather than enlarging one general corpus. Keep common associations
 in an appropriately scoped shared index only where they really need to
 be available.
 
-An application chooses which corpus to search from its current context.
-For example, VOIX gives each App its own corpus and may use narrower nested
-indexes. Do not search all indexes indiscriminately for every input or
-assume unrelated associations compete in the same retrieval space. When
-context is uncertain, select or disambiguate the relevant scope before
-interpreting candidates. Scores from different indexes are not necessarily
-comparable or calibrated.
+An application selects collections relevant to its current context. Scores
+from different indexes are not necessarily comparable or calibrated.
 
 A focused corpus reduces competition between unrelated references, but
 **smaller does not automatically mean faster**: query embedding and the
