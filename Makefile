@@ -224,7 +224,7 @@ build-target: check-deps
 				android/aarch64) abi=arm64-v8a ;; \
 				android/armv7) abi=armeabi-v7a ;; \
 			esac; \
-			extra="-Wno-deprecated -DCMAKE_TOOLCHAIN_FILE=$(ANDROID_HOME)/ndk/$(NDK_VERSION)/build/cmake/android.toolchain.cmake -DANDROID_ABI=$abi -DANDROID_PLATFORM=android-21" ;; \
+			extra="-Wno-deprecated -DCMAKE_TOOLCHAIN_FILE=$(ANDROID_HOME)/ndk/$(NDK_VERSION)/build/cmake/android.toolchain.cmake -DANDROID_ABI=$$abi -DANDROID_PLATFORM=android-21" ;; \
 		ios/*|iossim/*) \
 			extra="-DCMAKE_OSX_SYSROOT=$(TARGET_SDK) -DCMAKE_OSX_DEPLOYMENT_TARGET=$(IOS_DEPLOYMENT_TARGET)"; \
 			library_only="-DKC_LIBRARY_ONLY=1" ;; \
@@ -247,7 +247,7 @@ build-target: check-deps
 		-DCMAKE_C_FLAGS="$(TARGET_CFLAGS)" \
 		-DCMAKE_CXX_FLAGS="$(TARGET_CFLAGS)" \
 		-DKCDIST_DIR="$(KCDIST_DIR)" -DKC_TARGET="$(TARGET)" \
-		$library_only \
+		$$library_only \
 		-DKC_SHARED_FLAGS="$(TARGET_SHARED)" \
 		-DKC_SYSTEM_LIBS="$(TARGET_SYSTEM_LIBS)" \
 		$$extra > /dev/null 2> "$$configure_errors"; \
