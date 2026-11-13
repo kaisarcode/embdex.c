@@ -7,9 +7,31 @@
    aria-label="Embdex"
    version="1.1"
    id="svg40"
+   sodipodi:docname="logo.svg"
+   inkscape:version="1.4 (e7c3feb100, 2024-10-09)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns:xlink="http://www.w3.org/1999/xlink"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.68142157"
+     inkscape:cx="433.65225"
+     inkscape:cy="63.103373"
+     inkscape:window-width="1920"
+     inkscape:window-height="993"
+     inkscape:window-x="0"
+     inkscape:window-y="27"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="g1" />
   <defs
      id="defs16">
     <linearGradient
@@ -248,6 +270,97 @@
        y2="1383.7733"
        gradientTransform="scale(2.2610675,0.44226898)"
        gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#navy-0"
+       id="linearGradient14-2"
+       x1="220.69221"
+       y1="1001.6529"
+       x2="602.81262"
+       y2="1383.7733"
+       gradientTransform="scale(2.2610675,0.44226898)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       id="navy-0"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         stop-color="#9b87d9"
+         id="stop13-2" />
+      <stop
+         offset="1"
+         stop-color="#7764c4"
+         id="stop14-3" />
+    </linearGradient>
+    <linearGradient
+       xlink:href="#navy-0"
+       id="linearGradient8-4"
+       x1="538.70459"
+       y1="410.34924"
+       x2="688.76453"
+       y2="560.40918"
+       gradientTransform="scale(0.92629622,1.0795683)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#navy-0"
+       id="linearGradient9-7"
+       x1="537.83325"
+       y1="593.40326"
+       x2="680.10406"
+       y2="735.67413"
+       gradientTransform="scale(1.2159903,0.82237496)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#navy-0"
+       id="linearGradient10-8"
+       x1="969.68219"
+       y1="389.06357"
+       x2="1113.2961"
+       y2="532.67761"
+       gradientTransform="scale(0.87038828,1.1489125)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#navy-0"
+       id="linearGradient11-4"
+       x1="1120.2263"
+       y1="390.24792"
+       x2="1263.4045"
+       y2="533.42615"
+       gradientTransform="scale(0.87303787,1.1454257)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       id="linearGradient12-6"
+       x1="1114.25"
+       y1="485.25"
+       x2="1241.75"
+       y2="612.75"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#9b87d9"
+         id="stop7-1" />
+      <stop
+         offset="1"
+         stop-color="#7764c4"
+         id="stop8-2" />
+    </linearGradient>
+    <linearGradient
+       xlink:href="#navy-0"
+       id="linearGradient13-9"
+       x1="1116"
+       y1="487"
+       x2="1240"
+       y2="611"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#navy-0"
+       id="linearGradient17"
+       x1="1148.7043"
+       y1="523.6073"
+       x2="1272.9139"
+       y2="647.81677"
+       gradientTransform="scale(1.0707716,0.93390602)"
+       gradientUnits="userSpaceOnUse" />
   </defs>
   <!-- Purple module: three visible strata -->
   <!-- Blue module -->
@@ -258,152 +371,161 @@
   <g
      id="g40"
      transform="matrix(0.70008782,0,0,0.70008782,-34.304298,-254.99669)">
-    <path
-       d="m 153,462 q 0,-14 15,-23 l 76,-44 q 18,-11 37,0 l 75,44 q 15,9 15,24 v 34 q 0,14 -16,23 l -74,30 q -18,11 -36,1 l -77,-44 q -15,-8 -15,-23 z"
-       fill="url(#purpleside)"
-       id="path16"
-       style="fill:url(#linearGradient2)" />
-    <path
-       d="m 153,482 q 1,15 17,23 l 75,42 q 18,11 36,0 l 73,-42 q 17,-10 17,-24 v 12 q 0,15 -17,25 l -73,43 q -18,10 -36,0 l -75,-43 q -17,-10 -17,-24 z"
-       fill="#7138d1"
-       id="path17" />
-    <path
-       d="m 153,468 q 2,17 17,25 l 75,43 q 18,10 36,0 l 73,-43 q 16,-9 17,-25 v 11 q 0,14 -17,23 l -73,43 q -18,11 -36,0 l -75,-42 q -17,-9 -17,-23 z"
-       fill="#9553f2"
-       id="path18" />
-    <path
-       d="m 168,408 76,-40 q 20,-8 39,1 l 73,39 q 15,9 15,24 v 15 q 0,13 -16,23 l -74,41 q -17,10 -35,1 l -77,-42 q -16,-9 -16,-22 v -15 q 0,-15 15,-25 z"
-       fill="url(#purpleside)"
-       id="path19"
-       style="fill:url(#linearGradient3)" />
-    <path
-       d="m 167,412 76,-42 q 20,-10 39,-1 l 75,43 q 26,17 0,35 l -75,41 q -19,10 -38,0 l -75,-41 q -29,-17 -2,-35 z"
-       fill="url(#purple)"
-       id="path20"
-       style="fill:url(#purple)" />
-    <path
-       d="m 49,583 v 57 q 0,13 15,23 l 66,31 q 18,10 36,1 l 68,-40 q 15,-9 15,-23 v -54 z"
-       fill="url(#blueside)"
-       id="path21"
-       style="fill:url(#linearGradient4)" />
-    <path
-       d="m 49,608 q 1,16 16,25 l 66,35 q 18,11 36,0 l 67,-38 q 14,-8 15,-23 v 16 q -1,12 -15,21 l -67,37 q -18,10 -36,0 L 64,645 Q 49,636 49,624 Z"
-       fill="#4d8cf6"
-       id="path22" />
-    <path
-       d="m 49,583 q 0,-15 16,-25 l 66,-39 q 18,-9 36,0 l 67,39 q 15,9 15,25 v 17 q -1,15 -15,24 l -67,40 q -18,10 -36,0 L 65,624 Q 49,615 49,600 Z"
-       fill="url(#blueside)"
-       id="path23"
-       style="fill:url(#linearGradient5)" />
-    <path
-       d="m 64,556 67,-38 q 18,-9 36,1 l 67,38 q 28,19 0,38 l -67,37 q -18,9 -36,0 L 65,594 Q 35,576 64,556 Z"
-       fill="url(#blue)"
-       id="path24"
-       style="fill:url(#blue)" />
-    <path
-       d="m 266,600 v 57 q 0,13 16,24 l 63,33 q 16,9 33,0 l 61,-34 q 16,-9 16,-23 v -57 z"
-       fill="url(#greenside)"
-       id="path25"
-       style="fill:url(#linearGradient6)" />
-    <path
-       d="m 266,625 q 1,16 16,25 l 63,35 q 16,10 33,0 l 62,-35 q 14,-9 15,-25 v 15 q -1,14 -16,23 l -61,34 q -17,10 -33,0 l -64,-34 q -15,-9 -15,-23 z"
-       fill="#29dcb0"
-       id="path26" />
-    <path
-       d="m 266,598 q 0,-15 16,-24 l 63,-34 q 16,-9 33,0 l 62,35 q 15,9 15,24 v 16 q -1,13 -16,23 l -61,39 q -17,9 -33,0 l -63,-38 q -16,-10 -16,-24 z"
-       fill="url(#greenside)"
-       id="path27"
-       style="fill:url(#linearGradient7)" />
-    <path
-       d="m 282,574 63,-35 q 15,-9 33,0 l 62,35 q 29,19 0,38 l -62,39 q -18,9 -33,0 l -63,-39 q -29,-20 0,-38 z"
-       fill="url(#green)"
-       id="path28"
-       style="fill:url(#green)" />
-    <path
-       d="M 266,440 148,576 M 266,440 370,607"
-       stroke="#ffffff"
-       stroke-width="16"
-       stroke-linejoin="round"
-       stroke-linecap="round"
-       fill="none"
-       id="path29" />
-    <circle
-       cx="266"
-       cy="440"
-       r="27"
-       fill="#ffffff"
-       id="circle29" />
-    <circle
-       cx="266"
-       cy="440"
-       r="13"
-       fill="#8d48e7"
-       id="circle30" />
-    <circle
-       cx="148"
-       cy="576"
-       r="27"
-       fill="#ffffff"
-       id="circle31" />
-    <circle
-       cx="148"
-       cy="576"
-       r="13"
-       fill="#4b8bf3"
-       id="circle32" />
-    <circle
-       cx="370"
-       cy="607"
-       r="27"
-       fill="#ffffff"
-       id="circle33" />
-    <circle
-       cx="370"
-       cy="607"
-       r="13"
-       fill="#2bcaa0"
-       id="circle34" />
+    <g
+       id="g1"
+       transform="translate(2.8567845)">
+      <path
+         d="m 153,462 q 0,-14 15,-23 l 76,-44 q 18,-11 37,0 l 75,44 q 15,9 15,24 v 34 q 0,14 -16,23 l -74,30 q -18,11 -36,1 l -77,-44 q -15,-8 -15,-23 z"
+         fill="url(#purpleside)"
+         id="path16"
+         style="fill:url(#linearGradient2)" />
+      <path
+         d="m 153,482 q 1,15 17,23 l 75,42 q 18,11 36,0 l 73,-42 q 17,-10 17,-24 v 12 q 0,15 -17,25 l -73,43 q -18,10 -36,0 l -75,-43 q -17,-10 -17,-24 z"
+         fill="#7138d1"
+         id="path17" />
+      <path
+         d="m 153,468 q 2,17 17,25 l 75,43 q 18,10 36,0 l 73,-43 q 16,-9 17,-25 v 11 q 0,14 -17,23 l -73,43 q -18,11 -36,0 l -75,-42 q -17,-9 -17,-23 z"
+         fill="#9553f2"
+         id="path18" />
+      <path
+         d="m 168,408 76,-40 q 20,-8 39,1 l 73,39 q 15,9 15,24 v 15 q 0,13 -16,23 l -74,41 q -17,10 -35,1 l -77,-42 q -16,-9 -16,-22 v -15 q 0,-15 15,-25 z"
+         fill="url(#purpleside)"
+         id="path19"
+         style="fill:url(#linearGradient3)" />
+      <path
+         d="m 167,412 76,-42 q 20,-10 39,-1 l 75,43 q 26,17 0,35 l -75,41 q -19,10 -38,0 l -75,-41 q -29,-17 -2,-35 z"
+         fill="url(#purple)"
+         id="path20"
+         style="fill:url(#purple)" />
+      <path
+         d="m 49,583 v 57 q 0,13 15,23 l 66,31 q 18,10 36,1 l 68,-40 q 15,-9 15,-23 v -54 z"
+         fill="url(#blueside)"
+         id="path21"
+         style="fill:url(#linearGradient4)" />
+      <path
+         d="m 49,608 q 1,16 16,25 l 66,35 q 18,11 36,0 l 67,-38 q 14,-8 15,-23 v 16 q -1,12 -15,21 l -67,37 q -18,10 -36,0 L 64,645 Q 49,636 49,624 Z"
+         fill="#4d8cf6"
+         id="path22" />
+      <path
+         d="m 49,583 q 0,-15 16,-25 l 66,-39 q 18,-9 36,0 l 67,39 q 15,9 15,25 v 17 q -1,15 -15,24 l -67,40 q -18,10 -36,0 L 65,624 Q 49,615 49,600 Z"
+         fill="url(#blueside)"
+         id="path23"
+         style="fill:url(#linearGradient5)" />
+      <path
+         d="m 64,556 67,-38 q 18,-9 36,1 l 67,38 q 28,19 0,38 l -67,37 q -18,9 -36,0 L 65,594 Q 35,576 64,556 Z"
+         fill="url(#blue)"
+         id="path24"
+         style="fill:url(#blue)" />
+      <path
+         d="m 266,600 v 57 q 0,13 16,24 l 63,33 q 16,9 33,0 l 61,-34 q 16,-9 16,-23 v -57 z"
+         fill="url(#greenside)"
+         id="path25"
+         style="fill:url(#linearGradient6)" />
+      <path
+         d="m 266,625 q 1,16 16,25 l 63,35 q 16,10 33,0 l 62,-35 q 14,-9 15,-25 v 15 q -1,14 -16,23 l -61,34 q -17,10 -33,0 l -64,-34 q -15,-9 -15,-23 z"
+         fill="#29dcb0"
+         id="path26" />
+      <path
+         d="m 266,598 q 0,-15 16,-24 l 63,-34 q 16,-9 33,0 l 62,35 q 15,9 15,24 v 16 q -1,13 -16,23 l -61,39 q -17,9 -33,0 l -63,-38 q -16,-10 -16,-24 z"
+         fill="url(#greenside)"
+         id="path27"
+         style="fill:url(#linearGradient7)" />
+      <path
+         d="m 282,574 63,-35 q 15,-9 33,0 l 62,35 q 29,19 0,38 l -62,39 q -18,9 -33,0 l -63,-39 q -29,-20 0,-38 z"
+         fill="url(#green)"
+         id="path28"
+         style="fill:url(#green)" />
+      <path
+         d="M 266,440 148,576 M 266,440 370,607"
+         stroke="#ffffff"
+         stroke-width="16"
+         stroke-linejoin="round"
+         stroke-linecap="round"
+         fill="none"
+         id="path29" />
+      <circle
+         cx="266"
+         cy="440"
+         r="27"
+         fill="#ffffff"
+         id="circle29" />
+      <circle
+         cx="266"
+         cy="440"
+         r="13"
+         fill="#8d48e7"
+         id="circle30" />
+      <circle
+         cx="148"
+         cy="576"
+         r="27"
+         fill="#ffffff"
+         id="circle31" />
+      <circle
+         cx="148"
+         cy="576"
+         r="13"
+         fill="#4b8bf3"
+         id="circle32" />
+      <circle
+         cx="370"
+         cy="607"
+         r="27"
+         fill="#ffffff"
+         id="circle33" />
+      <circle
+         cx="370"
+         cy="607"
+         r="13"
+         fill="#2bcaa0"
+         id="circle34" />
+    </g>
     <g
        fill="url(#navy)"
        id="g39"
-       style="fill:url(#linearGradient14)">
+       stroke="#38314d"
+       stroke-width="3.5"
+       stroke-linejoin="round"
+       paint-order="stroke fill"
+       style="fill:#8b4fec;fill-opacity:1;stroke:none"
+       transform="translate(0.63362675,13.867641)">
       <!-- E -->
       <path
          d="m 547,443 h 91 v 34 h -88 q -15,0 -15,18 v 58 q 0,18 16,18 h 87 v 34 h -91 q -48,0 -48,-45 v -72 q 0,-45 48,-45 z"
          id="path34"
-         style="fill:url(#linearGradient8)" />
+         style="fill:#8b4fec;fill-opacity:1;stroke:none" />
+      <path
+         d="m 568.36637,507.57677 h 69 v 11 q -1,23 -22,23 h -70 v -12 q 0,-22 23,-22 z"
+         fill="url(#accent)"
+         id="path40"
+         style="fill:#3cdeab;fill-opacity:1" />
       <path
          d="m 654,605 v -68 q 0,-49 50,-49 26,0 37,17 13,-17 36,-17 50,0 50,49 v 68 h -31 v -66 q 0,-21 -21,-21 -19,0 -19,23 v 64 h -31 v -66 q 0,-21 -19,-21 -20,0 -20,23 v 64 z"
          id="path35"
-         style="fill:url(#linearGradient9)" />
+         style="fill:#8b4fec;fill-opacity:1;stroke:none" />
       <!-- b -->
       <path
          fill-rule="evenodd"
          d="m 844,447 h 32 v 52 q 15,-12 39,-12 53,0 54,60 0,62 -54,65 -25,0 -41,-15 v 8 h -30 z m 63,70 c -23,0 -32,14 -32,31 0,18 12,33 32,33 21,0 32,-15 32,-33 0,-19 -12,-31 -32,-31 z"
          id="path36"
-         style="fill:url(#linearGradient10)" />
+         style="fill:#8b4fec;fill-opacity:1;stroke:none" />
       <!-- d -->
       <path
          fill-rule="evenodd"
          d="m 1071,447 h 32 v 158 h -31 v -10 q -18,16 -40,16 -54,0 -54,-61 0,-62 55,-62 23,0 38,11 z m -30,70 c -20,0 -32,13 -32,31 0,18 13,32 32,32 21,0 32,-14 32,-32 0,-18 -13,-31 -32,-31 z"
          id="path37"
-         style="fill:url(#linearGradient11)" />
+         style="fill:#2fd4a7;fill-opacity:1;stroke:none" />
       <!-- e -->
       <path
          fill-rule="evenodd"
          d="m 1176,487 q 62,0 64,59 v 13 h -91 q 5,22 30,22 18,0 28,-7 h 28 v 19 q -17,18 -59,18 -60,0 -60,-60 0,-64 60,-64 z m 1,28 q -23,0 -28,22 h 58 q -6,-22 -30,-22 z"
          id="path38"
-         style="fill:url(#linearGradient12)" />
+         style="fill:#2fd4a7;fill-opacity:1;stroke:none" />
       <!-- x -->
       <path
          d="m 1234,489 h 38 l 25,33 24,-33 h 38 l -43,58 47,58 h -39 l -28,-36 -27,36 h -39 l 47,-58 z"
          id="path39"
-         style="fill:url(#linearGradient13)" />
+         style="fill:#2fd4a7;fill-opacity:1;stroke:none" />
     </g>
-    <path
-       d="m 569,507 h 69 v 11 q -1,23 -22,23 h -70 v -12 q 0,-22 23,-22 z"
-       fill="url(#accent)"
-       id="path40"
-       style="fill:url(#accent)" />
   </g>
 </svg>
