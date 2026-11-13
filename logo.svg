@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1448" height="1086" viewBox="0 0 1448 1086" role="img" aria-label="Embdex">
+<defs>
+ <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b266fc"/><stop offset="1" stop-color="#7944e5"/></linearGradient>
+ <linearGradient id="purpleside" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#7841db"/><stop offset="1" stop-color="#5c2fbd"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6cafff"/><stop offset="1" stop-color="#3875f3"/></linearGradient>
+ <linearGradient id="blueside" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#3473e5"/><stop offset="1" stop-color="#2250cd"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#47e7ae"/><stop offset="1" stop-color="#25cda4"/></linearGradient>
+ <linearGradient id="greenside" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#0cc6a4"/><stop offset="1" stop-color="#05a889"/></linearGradient>
+ <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#252346"/><stop offset="1" stop-color="#14152f"/></linearGradient>
+ <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a65af5"/><stop offset="1" stop-color="#8245e7"/></linearGradient>
+</defs>
+<!-- Purple module: three visible strata -->
+<path d="M153 462 Q153 448 168 439 L244 395 Q262 384 281 395 L356 439 Q371 448 371 463 L371 497 Q371 511 355 520 L281 550 Q263 561 245 551 L168 507 Q153 499 153 484Z" fill="url(#purpleside)"/>
+<path d="M153 482 Q154 497 170 505 L245 547 Q263 558 281 547 L354 505 Q371 495 371 481 L371 493 Q371 508 354 518 L281 561 Q263 571 245 561 L170 518 Q153 508 153 494Z" fill="#7138d1"/>
+<path d="M153 468 Q155 485 170 493 L245 536 Q263 546 281 536 L354 493 Q370 484 371 468 L371 479 Q371 493 354 502 L281 545 Q263 556 245 545 L170 503 Q153 494 153 480Z" fill="#9553f2"/>
+<path d="M168 408 L244 368 Q264 360 283 369 L356 408 Q371 417 371 432 L371 447 Q371 460 355 470 L281 511 Q264 521 246 512 L169 470 Q153 461 153 448 L153 433 Q153 418 168 408Z" fill="url(#purpleside)"/>
+<path d="M167 412 L243 370 Q263 360 282 369 L357 412 Q383 429 357 447 L282 488 Q263 498 244 488 L169 447 Q140 430 167 412Z" fill="url(#purple)"/>
+<!-- Blue module -->
+<path d="M49 583 L49 640 Q49 653 64 663 L130 694 Q148 704 166 695 L234 655 Q249 646 249 632 L249 578Z" fill="url(#blueside)"/>
+<path d="M49 608 Q50 624 65 633 L131 668 Q149 679 167 668 L234 630 Q248 622 249 607 L249 623 Q248 635 234 644 L167 681 Q149 691 131 681 L64 645 Q49 636 49 624Z" fill="#4d8cf6"/>
+<path d="M49 583 Q49 568 65 558 L131 519 Q149 510 167 519 L234 558 Q249 567 249 583 L249 600 Q248 615 234 624 L167 664 Q149 674 131 664 L65 624 Q49 615 49 600Z" fill="url(#blueside)"/>
+<path d="M64 556 L131 518 Q149 509 167 519 L234 557 Q262 576 234 595 L167 632 Q149 641 131 632 L65 594 Q35 576 64 556Z" fill="url(#blue)"/>
+<!-- Green module -->
+<path d="M266 600 L266 657 Q266 670 282 681 L345 714 Q361 723 378 714 L439 680 Q455 671 455 657 L455 600Z" fill="url(#greenside)"/>
+<path d="M266 625 Q267 641 282 650 L345 685 Q361 695 378 685 L440 650 Q454 641 455 625 L455 640 Q454 654 439 663 L378 697 Q361 707 345 697 L281 663 Q266 654 266 640Z" fill="#29dcb0"/>
+<path d="M266 598 Q266 583 282 574 L345 540 Q361 531 378 540 L440 575 Q455 584 455 599 L455 615 Q454 628 439 638 L378 677 Q361 686 345 677 L282 639 Q266 629 266 615Z" fill="url(#greenside)"/>
+<path d="M282 574 L345 539 Q360 530 378 539 L440 574 Q469 593 440 612 L378 651 Q360 660 345 651 L282 612 Q253 592 282 574Z" fill="url(#green)"/>
+<!-- White connections, passing over modules -->
+<path d="M266 440 L148 576 M266 440 L370 607" stroke="#fff" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<circle cx="266" cy="440" r="27" fill="#fff"/><circle cx="266" cy="440" r="13" fill="#8d48e7"/>
+<circle cx="148" cy="576" r="27" fill="#fff"/><circle cx="148" cy="576" r="13" fill="#4b8bf3"/>
+<circle cx="370" cy="607" r="27" fill="#fff"/><circle cx="370" cy="607" r="13" fill="#2bcaa0"/>
+<!-- Custom geometric wordmark -->
+<g fill="url(#navy)">
+<!-- E -->
+<path d="M547 443 H638 V477 H550 Q535 477 535 495 V553 Q535 571 551 571 H638 V605 H547 Q499 605 499 560 V488 Q499 443 547 443Z"/>
+<path d="M654 605 V537 Q654 488 704 488 Q730 488 741 505 Q754 488 777 488 Q827 488 827 537 V605 H796 V539 Q796 518 775 518 Q756 518 756 541 V605 H725 V539 Q725 518 706 518 Q686 518 686 541 V605Z"/>
+<!-- b -->
+<path fill-rule="evenodd" d="M844 447 H876 V499 Q891 487 915 487 Q968 487 969 547 Q969 609 915 612 Q890 612 874 597 V605 H844Z M907 517 C884 517 875 531 875 548 C875 566 887 581 907 581 C928 581 939 566 939 548 C939 529 927 517 907 517Z"/>
+<!-- d -->
+<path fill-rule="evenodd" d="M1071 447 H1103 V605 H1072 V595 Q1054 611 1032 611 Q978 611 978 550 Q978 488 1033 488 Q1056 488 1071 499Z M1041 517 C1021 517 1009 530 1009 548 C1009 566 1022 580 1041 580 C1062 580 1073 566 1073 548 C1073 530 1060 517 1041 517Z"/>
+<!-- e -->
+<path fill-rule="evenodd" d="M1176 487 Q1238 487 1240 546 V559 H1149 Q1154 581 1179 581 Q1197 581 1207 574 H1235 V593 Q1218 611 1176 611 Q1116 611 1116 551 Q1116 487 1176 487Z M1177 515 Q1154 515 1149 537 H1207 Q1201 515 1177 515Z"/>
+<!-- x -->
+<path d="M1234 489 H1272 L1297 522 L1321 489 H1359 L1316 547 L1363 605 H1324 L1296 569 L1269 605 H1230 L1277 547Z"/>
+</g>
+<!-- E inner accent -->
+<path d="M569 507 H638 V518 Q637 541 616 541 H546 V529 Q546 507 569 507Z" fill="url(#accent)"/>
+</svg>
