@@ -169,17 +169,17 @@ submodules:
 deps: submodules
 	@mkdir -p "$(DEP_LIB_DIR)"
 	@for name in $(DEP_NAMES); do \
-		log=$(mktemp) || exit 1; \
-		$(MAKE) -s --no-print-directory -C "$(DEP_ROOT)/lib$name.c" "$(TARGET)" > "$log" 2>&1; \
-		status=$?; \
-		sed '/^emcmake: cmake -S /d' "$log"; \
-		rm -f "$log"; \
-		[ "$status" -eq 0 ] || exit "$status"; \
-		source="$(DEP_ROOT)/lib$name.c/bin/$(TARGET)/lib$name.a"; \
-		target="$(DEP_LIB_DIR)/lib$name.a"; \
-		test -f "$source" || { echo "embdex: missing dependency for $(TARGET): $source" >&2; exit 1; }; \
-		if ! cmp -s "$source" "$target"; then \
-			cp "$source" "$target" || exit 1; \
+		log=$$(mktemp) || exit 1; \
+		$(MAKE) -s --no-print-directory -C "$(DEP_ROOT)/lib$$name.c" "$(TARGET)" > "$$log" 2>&1; \
+		status=$$?; \
+		sed '/^emcmake: cmake -S /d' "$$log"; \
+		rm -f "$$log"; \
+		[ "$$status" -eq 0 ] || exit "$$status"; \
+		source="$(DEP_ROOT)/lib$$name.c/bin/$(TARGET)/lib$$name.a"; \
+		target="$(DEP_LIB_DIR)/lib$$name.a"; \
+		test -f "$$source" || { echo "embdex: missing dependency for $(TARGET): $$source" >&2; exit 1; }; \
+		if ! cmp -s "$$source" "$$target"; then \
+			cp "$$source" "$$target" || exit 1; \
 		fi; \
 	done
 
