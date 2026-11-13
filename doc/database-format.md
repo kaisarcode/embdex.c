@@ -120,7 +120,7 @@ snapshots.
 ## Verification
 
 The source suite contains cases for collection isolation, record replacement and
-deletion, text and vector search, export/open, CLI persistence and interrupted
+deletion, vector similarity search, export/open, CLI persistence and interrupted
 append recovery. A passing source review is not an executed test run; the
 native, Wine and WASM builds must each be executed before treating portability
 and crash behavior as independently validated.
