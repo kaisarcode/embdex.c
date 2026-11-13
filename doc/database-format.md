@@ -111,10 +111,7 @@ an atomic staged state. It is not an O(1) mutation and does not claim
 fixed write amplification. Large shifts in serialized layouts can cause
 many pages to differ.
 
-Collections currently have one ANN graph each. Logical chunking and selective
-routing should be added only after benchmarks demonstrate a benefit; they
-are not implicit filesystem partitions. The database is not a substitute
-for a general SQL or distributed database.
+Each Collection has one ANN graph.
 
 The current format is the only supported database representation. There is
 no migration reader or backward-compatibility layer for previous development
