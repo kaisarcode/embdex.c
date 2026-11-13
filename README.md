@@ -1,4 +1,4 @@
-![Embdex](logo.svg)
+# ![Embdex](logo.svg)
 
 Embdex is a small, portable and embeddable vector database for storing,
 organizing and searching vectors by similarity. It supports independent
