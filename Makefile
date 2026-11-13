@@ -339,8 +339,8 @@ test:
 		(cd "$(BUILD_DIR)/test" && \
 			LD_LIBRARY_PATH="$(CURDIR)/$(BIN_DIR)/$(NATIVE_TARGET):$$LD_LIBRARY_PATH" \
 			DYLD_LIBRARY_PATH="$(CURDIR)/$(BIN_DIR)/$(NATIVE_TARGET):$$DYLD_LIBRARY_PATH" \
-			./embdex-test all && \
-			./embdex --help | grep -q '^Commands:' && \
+			./embdex-test combined || exit 1; \
+			if ./embdex --help | grep -q '^Commands:' && \
 			./embdex --version | grep -Fxq "$(KC_VERSION)" && \
 			rm -f cli-test.bin && \
 			./embdex new cli-test.bin && \
@@ -375,8 +375,15 @@ test:
 			./embdex del cli-test.bin --collection products --id shoes && \
 			./embdex get cli-test.bin --collection products \
 				| grep -q '"total":1' && \
-			rm -f cli-test.bin && \
-			echo '[PASS] CLI commands, named options and invalid arguments'); \
+			rm -f cli-test.bin; then \
+				echo '[25/25] [PASS] cli_commands: CLI commands, named options and invalid arguments'; \
+				echo '25 passed, 0 failed'; \
+			else \
+				rm -f cli-test.bin; \
+				echo '[25/25] [FAIL] cli_commands: CLI commands, named options and invalid arguments' >&2; \
+				echo '24 passed, 1 failed'; \
+				exit 1; \
+			fi); \
 	fi
 
 wine:

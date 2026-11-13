@@ -16,6 +16,7 @@
 static int count = 0;
 static int failure = 0;
 static int passed = 0;
+static int test_case_total = 24;
 
 /**
  * Validate one paginated logical Record.
@@ -53,33 +54,53 @@ static int receive(const kc_embdex_entry_t *entry, double score, void *ctx)
 }
 
 /**
- * Assert a test condition or terminate the test.
- * @return void
+ * Assert a contract and report its numbered case result.
+ * @param condition Nonzero when the expectation passed.
+ * @param name Test case name.
+ * @param detail Behavior covered by the case.
+ * @return None.
  */
-static void require(int condition, const char *name)
+static void require(int condition, const char *name, const char *detail)
 {
     if (!condition) {
-        fprintf(stderr, "[FAIL] %s\n", name);
+        fflush(stdout);
+        fprintf(stderr, "[%d/%d] [FAIL] %s: %s\n", passed + 1,
+            test_case_total, name, detail);
+        fprintf(stderr, "%d passed, 1 failed\n", passed);
         exit(1);
     }
     passed++;
-    printf("[PASS] %s\n", name);
+    printf("[%d/%d] [PASS] %s: %s\n", passed, test_case_total,
+        name, detail);
 }
 
 /**
  * Run the Embdex public contract tests.
+ * @param argc Argument count.
+ * @param argv Argument vector.
  * @return Process exit status.
  */
-int main(void)
+int main(int argc, char **argv)
 {
     kc_embdex_db_t *db = NULL, *copy = NULL;
     const void *blob = NULL;
     const char *metadata = NULL;
     size_t size = 0;
     const float a[3] = {1, 0, 0}, b[3] = {0, 1, 0};
+    int combined = 0;
+
+    if (argc > 2 || (argc == 2 && strcmp(argv[1], "all") != 0 &&
+        strcmp(argv[1], "combined") != 0)) {
+        fprintf(stderr, "Usage: embdex-test [all|combined]\n");
+        return 2;
+    }
+    combined = argc == 2 && strcmp(argv[1], "combined") == 0;
+    if (combined) test_case_total++;
     require(strcmp(kc_embdex_version(), KC_TEST_VERSION) == 0,
+        "version",
         "Native version matches manifest");
     require(kc_embdex_db_open(&db, NULL, 0) == KC_EMBDEX_OK,
+        "open",
         "Open empty vector database");
     require(kc_embdex_db_collection(db, "a", NULL, 3,
         KC_HNSW_METRIC_COSINE) == KC_EMBDEX_OK &&
@@ -87,10 +108,12 @@ int main(void)
         KC_HNSW_METRIC_COSINE) == KC_EMBDEX_OK &&
         kc_embdex_db_collection_count(db) == 2 &&
         kc_embdex_db_dimension(db, "a") == 3,
+        "collections",
         "Independent collections with caller-defined vector spaces");
     require(kc_embdex_db_set(db, "a", "alpha", "First", a) == KC_EMBDEX_OK &&
         kc_embdex_db_set(db, "a", "alpha", "Second", b) == KC_EMBDEX_OK &&
         kc_embdex_db_set(db, "b", "beta", "Other", b) == KC_EMBDEX_OK,
+        "set",
         "Store supplied vectors without an embedding model");
     require(kc_embdex_db_meta_set(db, "a", "alpha",
         "{\"description\":\"First record\"}") == KC_EMBDEX_OK &&
@@ -99,6 +122,7 @@ int main(void)
         kc_embdex_db_meta_get(db, "a", "alpha", &metadata) ==
             KC_EMBDEX_OK && metadata != NULL &&
         strcmp(metadata, "{\"description\":\"First record\"}") == 0,
+        "metadata_set",
         "Store metadata once per record and collection");
     require(kc_embdex_db_meta_set(db, "a", "alpha", "invalid") ==
         KC_EMBDEX_EINVAL &&
@@ -107,25 +131,30 @@ int main(void)
         kc_embdex_db_meta_get(db, "a", "alpha", &metadata) ==
             KC_EMBDEX_OK && metadata != NULL &&
         strcmp(metadata, "{\"description\":\"First record\"}") == 0,
+        "metadata_invalid",
         "Reject malformed Record metadata without changing stored data");
     require(kc_embdex_db_meta_get(db, "a", "missing", &metadata) ==
         KC_EMBDEX_OK && metadata == NULL &&
         kc_embdex_db_meta_get(db, "a", "beta", &metadata) ==
             KC_EMBDEX_OK && metadata == NULL,
+        "metadata_missing",
         "Missing metadata and IDs from other collections are isolated");
     count = 0;
     require(kc_embdex_db_get(db, "a", "alpha", receive, "alpha") ==
         KC_EMBDEX_OK && count == 2 && !failure,
+        "get",
         "Retrieve multiple references of one record");
     count = 0;
     require(kc_embdex_db_search(db, "a", a, 5, -INFINITY, NULL, receive, NULL) ==
         KC_EMBDEX_OK && count == 2 && !failure,
+        "search",
         "Vector search only within requested collection");
     require(kc_embdex_db_set(db, "a", "gamma", "Third", a) ==
         KC_EMBDEX_OK &&
         kc_embdex_db_meta_set(db, "a", "gamma",
             "{\"category\":\"application\",\"rank\":2}") ==
             KC_EMBDEX_OK,
+        "record_metadata",
         "Additional Record has independent metadata");
     {
         size_t total = 0;
@@ -134,67 +163,81 @@ int main(void)
         require(kc_embdex_db_records(db, "a", NULL, 0, 1,
             receive_record, "alpha", &total) == KC_EMBDEX_OK &&
             total == 2 && count == 1 && !failure,
-            "List first page in stable Record ID order");
+        "records_page",
+        "List first page in stable Record ID order");
         count = 0;
         require(kc_embdex_db_records(db, "a", NULL, 1, 1,
             receive_record, "gamma", &total) == KC_EMBDEX_OK &&
             total == 2 && count == 1 && !failure,
-            "Skip records using offset");
+        "records_offset",
+        "Skip records using offset");
         count = 0;
         require(kc_embdex_db_records(db, "a",
             "{\"category\":\"application\"}", 0, 20,
             receive_record, "gamma", &total) == KC_EMBDEX_OK &&
             total == 1 && count == 1 && !failure,
-            "Filter Record metadata before paginating");
+        "records_filter",
+        "Filter Record metadata before paginating");
         count = 0;
         require(kc_embdex_db_records(db, "a",
             "{\"rank\":2}", 0, 0,
             receive_record, NULL, &total) == KC_EMBDEX_OK &&
             total == 1 && count == 0,
-            "Limit zero returns total without page entries");
+        "records_limit",
+        "Limit zero returns total without page entries");
         require(kc_embdex_db_records(db, "a", "invalid", 0, 20,
             receive_record, NULL, &total) == KC_EMBDEX_EINVAL,
-            "Reject malformed metadata filter");
+        "records_filter_invalid",
+        "Reject malformed metadata filter");
         count = 0;
         require(kc_embdex_db_search(db, "a", a, 5, -INFINITY,
             "{\"category\":\"application\"}", receive, "gamma") ==
             KC_EMBDEX_OK && count == 1 && !failure,
-            "Filter ANN search references by Record metadata");
+        "search_filter",
+        "Filter ANN search references by Record metadata");
     }
     require(kc_embdex_db_export(db, &blob, &size) == KC_EMBDEX_OK &&
         blob != NULL && size > 24 &&
         kc_embdex_db_open(&copy, blob, size) == KC_EMBDEX_OK,
+        "export",
         "Portable database snapshot round-trip");
     require(kc_embdex_db_meta_get(copy, "a", "alpha", &metadata) ==
         KC_EMBDEX_OK && metadata != NULL &&
         strcmp(metadata, "{\"description\":\"First record\"}") == 0,
+        "export_metadata",
         "Record metadata survives binary export and restore");
     count = 0;
     require(kc_embdex_db_search(copy, "b", b, 5, -INFINITY, NULL, receive,
         "beta") == KC_EMBDEX_OK && count == 1 && !failure,
+        "export_collections",
         "Restore independently indexed collections");
     require(kc_embdex_db_del(copy, "a", "alpha") == KC_EMBDEX_OK,
+        "delete",
         "Delete a logical ID");
     count = 0;
     require(kc_embdex_db_get(copy, "a", "alpha", receive, NULL) ==
         KC_EMBDEX_OK && count == 0,
+        "get_deleted",
         "Deleted references absent");
     require(kc_embdex_db_meta_get(copy, "a", "alpha", &metadata) ==
         KC_EMBDEX_OK && metadata == NULL &&
         kc_embdex_db_meta_get(copy, "b", "beta", &metadata) ==
             KC_EMBDEX_OK && metadata != NULL &&
         strcmp(metadata, "{\"description\":\"Another record\"}") == 0,
+        "delete_metadata",
         "Deleting a record removes its metadata without affecting another");
     require(kc_embdex_db_meta_set(copy, "b", "beta", NULL) == KC_EMBDEX_OK &&
         kc_embdex_db_meta_get(copy, "b", "beta", &metadata) ==
             KC_EMBDEX_OK && metadata == NULL,
+        "metadata_remove",
         "Removing metadata leaves the vector record intact");
     count = 0;
     require(kc_embdex_db_get(copy, "b", "beta", receive, "beta") ==
         KC_EMBDEX_OK && count == 1 && !failure,
+        "get_after_metadata_remove",
         "Vector references remain after metadata removal");
     kc_embdex_db_close(copy);
     kc_embdex_db_close(db);
-    printf("%d passed, 0 failed\n", passed);
+    if (!combined) printf("%d passed, 0 failed\n", passed);
     return 0;
 }
