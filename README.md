@@ -51,22 +51,17 @@ but is not interpreted by the database.
 
 ## Build
 
-Clone Embdex with its Git submodules:
+Clone Embdex and run `make`:
 
 ```sh
-git clone --recurse-submodules https://gitlab.com/kaisarcode/embdex.c.git
+git clone https://gitlab.com/kaisarcode/embdex.c.git
 cd embdex.c
 ```
 
-If you already cloned the repository, initialize its submodules:
-
-```sh
-git submodule update --init --recursive
-```
-
-`make` also initializes missing submodules automatically. It invokes each
-library's Makefile to build `libhnsw`, `libkv` and `libmmap` for the requested
-target, then builds Embdex.
+`make` clones any missing kclib from its `master` branch into
+`lib/kaisarcode/`. That directory is ignored by Git and does not use Git
+submodules. It invokes each library's Makefile to build `libhnsw`, `libkv` and
+`libmmap` for the requested target, then builds Embdex.
 
 ```sh
 make                 # Native target

@@ -68,7 +68,7 @@ SUPPORTED_TARGETS := $(LINUX_TARGETS) $(WINDOWS_TARGETS) \
     $(MACOS_TARGETS) $(IOS_TARGETS) $(ANDROID_TARGETS) $(WASM_TARGETS)
 
 .DEFAULT_GOAL := $(NATIVE_TARGET)
-.PHONY: all test wine wasm clean build-target check-deps submodules deps $(SUPPORTED_TARGETS)
+.PHONY: all test wine wasm clean build-target check-deps kclibs deps $(SUPPORTED_TARGETS)
 
 all: $(SUPPORTED_TARGETS)
 
@@ -160,13 +160,25 @@ DEP_HEADERS := $(foreach dep,$(DEP_NAMES),$(DEP_ROOT)/lib$(dep).c/src/lib$(dep).
 DEP_INCLUDES := $(foreach dep,$(DEP_NAMES),-I$(DEP_ROOT)/lib$(dep).c/src)
 DEP_LINKS = $(DEP_LIBS) $(TARGET_SYSTEM_LIBS)
 
-submodules:
-	@git submodule update --init --recursive -- $(DEP_PATHS)
-	@for path in $(DEP_PATHS); do \
-		test -f "$$path/Makefile" || { echo "embdex: missing submodule $$path" >&2; exit 1; }; \
-	done
+KCLIB_BRANCH ?= master
+KCLIB_REMOTE ?= https://gitlab.com/kaisarcode
 
-deps: submodules
+define fetch_kclib
+$(DEP_ROOT)/lib$(1).c/src/lib$(1).h:
+	@mkdir -p "$(DEP_ROOT)"
+	@if [ ! -d "$(DEP_ROOT)/lib$(1).c/.git" ]; then \
+		git clone --quiet --depth 1 --branch "$(KCLIB_BRANCH)" \
+			"$(KCLIB_REMOTE)/lib$(1).c.git" "$(DEP_ROOT)/lib$(1).c" || \
+			{ echo "$(2): cannot fetch lib$(1).c" >&2; exit 1; }; \
+	fi
+	@test -f "$$@" || { echo "$(2): missing dependency header $$@" >&2; exit 1; }
+endef
+
+$(foreach dep,$(DEP_NAMES),$(eval $(call fetch_kclib,$(dep),embdex)))
+
+kclibs: $(DEP_HEADERS)
+
+deps: kclibs
 	@mkdir -p "$(DEP_LIB_DIR)"
 	@for name in $(DEP_NAMES); do \
 		log=$$(mktemp) || exit 1; \
