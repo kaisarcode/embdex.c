@@ -7,9 +7,21 @@
   "website": "https://kaisarcode.com",
   "repository": "https://gitlab.com/kaisarcode/embdex.c",
   "level": 1,
-  "dependencies": [
-    "libhnsw",
-    "libmmap",
-    "libkv"
-  ]
+  "dependencies": {
+    "libhnsw": {
+      "repository": "https://gitlab.com/kaisarcode/libhnsw.c.git",
+      "ref": "v1.0.0",
+      "path": "lib/kaisarcode/libhnsw.c"
+    },
+    "libmmap": {
+      "repository": "https://gitlab.com/kaisarcode/libmmap.c.git",
+      "ref": "v1.0.0",
+      "path": "lib/kaisarcode/libmmap.c"
+    },
+    "libkv": {
+      "repository": "https://gitlab.com/kaisarcode/libkv.c.git",
+      "ref": "v1.0.0",
+      "path": "lib/kaisarcode/libkv.c"
+    }
+  }
 }

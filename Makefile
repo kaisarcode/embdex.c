@@ -68,7 +68,7 @@ SUPPORTED_TARGETS := $(LINUX_TARGETS) $(WINDOWS_TARGETS) \
     $(MACOS_TARGETS) $(IOS_TARGETS) $(ANDROID_TARGETS) $(WASM_TARGETS)
 
 .DEFAULT_GOAL := $(NATIVE_TARGET)
-.PHONY: all test wine wasm clean build-target check-deps kclibs deps $(SUPPORTED_TARGETS)
+.PHONY: all test wine wasm clean build-target check-deps deps-build deps $(SUPPORTED_TARGETS)
 
 all: $(SUPPORTED_TARGETS)
 
@@ -151,52 +151,37 @@ wasm/wasm32:
 		TARGET_AR="$(WASM_EMAR)" \
 		TARGET_EXT=mjs TARGET_CFLAGS="-msimd128" TARGET_SYSTEM_LIBS="-lm" \
 		TARGET_SHARED="--no-entry -msimd128 -sMODULARIZE=1 -sEXPORT_ES6=1 -sALLOW_MEMORY_GROWTH=1 -sALLOW_TABLE_GROWTH=1 -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=UTF8ToString,stringToUTF8,lengthBytesUTF8,getValue,setValue,HEAPU8,HEAPF32,addFunction,removeFunction,FS -sINITIAL_MEMORY=268435456 -sSTACK_SIZE=4194304 -sEXPORTED_FUNCTIONS=_kc_embdex_strerror,_kc_embdex_version,_kc_embdex_db_open,_kc_embdex_db_collection,_kc_embdex_db_collection_count,_kc_embdex_db_collection_name,_kc_embdex_db_set,_kc_embdex_db_del,_kc_embdex_db_get,_kc_embdex_db_meta_set,_kc_embdex_db_meta_get,_kc_embdex_db_records,_kc_embdex_db_search,_kc_embdex_db_export,_kc_embdex_db_close,_kc_embdex_db_dimension,_kc_embdex_db_metric,_kc_embdex_db_open_file,_kc_embdex_db_save,_malloc,_free"
-DEP_ROOT := lib/kaisarcode
-DEP_NAMES := hnsw mmap kv
-DEP_PATHS := $(foreach dep,$(DEP_NAMES),$(DEP_ROOT)/lib$(dep).c)
+$(BUILD_DIR)/dependencies.mk: manifest.json deps.cmake
+	@cmake -DDEPS_METADATA=ON -P deps.cmake
+
+include $(BUILD_DIR)/dependencies.mk
+
+dep_path = $(DEP_PATH_lib$(1))
+
+DEP_NAMES := $(patsubst lib%,%,$(DEP_IDS))
+DEP_PATHS := $(foreach dep,$(DEP_NAMES),$(call dep_path,$(dep)))
 DEP_LIB_DIR = $(BUILD_DIR)/deps/$(TARGET)
 DEP_LIBS = $(foreach dep,$(DEP_NAMES),$(DEP_LIB_DIR)/lib$(dep).a)
-DEP_HEADERS := $(foreach dep,$(DEP_NAMES),$(DEP_ROOT)/lib$(dep).c/src/lib$(dep).h)
-DEP_INCLUDES := $(foreach dep,$(DEP_NAMES),-I$(DEP_ROOT)/lib$(dep).c/src)
+DEP_HEADERS := $(foreach dep,$(DEP_NAMES),$(call dep_path,$(dep))/src/lib$(dep).h)
+DEP_INCLUDES := $(foreach dep,$(DEP_NAMES),-I$(call dep_path,$(dep))/src)
 DEP_LINKS = $(DEP_LIBS) $(TARGET_SYSTEM_LIBS)
 
-KCLIB_BRANCH ?= master
-KCLIB_REMOTE ?= https://gitlab.com/kaisarcode
+deps:
+	@cmake -P deps.cmake
 
-define fetch_kclib
-$(DEP_ROOT)/lib$(1).c/src/lib$(1).h:
-	@mkdir -p "$(DEP_ROOT)"
-	@if [ ! -f "$(DEP_ROOT)/lib$(1).c/src/lib$(1).h" ]; then \
-		rm -rf "$(DEP_ROOT)/.lib$(1).c.stage" || exit 1; \
-		git clone --quiet --depth 1 --branch "$(KCLIB_BRANCH)" \
-			"$(KCLIB_REMOTE)/lib$(1).c.git" "$(DEP_ROOT)/.lib$(1).c.stage" || \
-			{ echo "$(2): cannot fetch lib$(1).c" >&2; rm -rf "$(DEP_ROOT)/.lib$(1).c.stage"; exit 1; }; \
-		mkdir -p "$(DEP_ROOT)/lib$(1).c" || \
-			{ rm -rf "$(DEP_ROOT)/.lib$(1).c.stage"; exit 1; }; \
-		rm -rf "$(DEP_ROOT)/lib$(1).c/.git" || exit 1; \
-		cp -a "$(DEP_ROOT)/.lib$(1).c.stage/." "$(DEP_ROOT)/lib$(1).c/" || \
-			{ echo "$(2): cannot install lib$(1).c" >&2; rm -rf "$(DEP_ROOT)/.lib$(1).c.stage"; exit 1; }; \
-		rm -rf "$(DEP_ROOT)/.lib$(1).c.stage" || exit 1; \
-	fi
-	@test -f "$$@" || { echo "$(2): missing dependency header $$@" >&2; exit 1; }
-endef
-
-$(foreach dep,$(DEP_NAMES),$(eval $(call fetch_kclib,$(dep),embdex)))
-
-kclibs: $(DEP_HEADERS)
-
-deps: kclibs
+deps-build: deps
 	@mkdir -p "$(DEP_LIB_DIR)"
-	@for name in $(DEP_NAMES); do \
+	@for spec in $(foreach dep,$(DEP_NAMES),$(dep):$(call dep_path,$(dep))); do \
+		name=${spec%%:*}; path=${spec#*:}; \
 		log=$$(mktemp) || exit 1; \
 		printf '==> lib%s $(TARGET)\n' "$$name"; \
-		$(MAKE) -s --no-print-directory -C "$(DEP_ROOT)/lib$$name.c" "$(TARGET)" > "$$log" 2>&1; \
+		$(MAKE) -s --no-print-directory -C "$path" "$(TARGET)" > "$$log" 2>&1; \
 		status=$$?; \
 		sed -e '/^emcmake: cmake -S /d' \
 			-e "s|^OK $(TARGET)$$|OK lib$$name $(TARGET)|" "$$log"; \
 		rm -f "$$log"; \
 		[ "$$status" -eq 0 ] || exit "$$status"; \
-		source="$(DEP_ROOT)/lib$$name.c/bin/$(TARGET)/lib$$name.a"; \
+		source="$path/bin/$(TARGET)/lib$$name.a"; \
 		target="$(DEP_LIB_DIR)/lib$$name.a"; \
 		test -f "$$source" || { echo "embdex: missing dependency for $(TARGET): $$source" >&2; exit 1; }; \
 		if ! cmp -s "$$source" "$$target"; then \
@@ -212,7 +197,7 @@ OUT_OBJECT = $(BUILD_DIR)/$(TARGET)/libembdex.o
 PARSON_OBJECT = $(BUILD_DIR)/$(TARGET)/parson.o
 TARGET_PRODUCT = $(if $(filter ios/% iossim/%,$(TARGET)),$(OUT_STATIC),$(if $(filter wasm/%,$(TARGET)),$(OUT_SHARED),$(OUT_CLI)))
 
-check-deps: deps
+check-deps: deps-build
 	@command -v "$(TARGET_CC)" >/dev/null 2>&1 || { echo "embdex: missing target compiler $(TARGET_CC)" >&2; exit 1; }
 	@command -v "$(TARGET_CXX)" >/dev/null 2>&1 || { echo "embdex: missing target C++ linker $(TARGET_CXX)" >&2; exit 1; }
 	@command -v "$(TARGET_AR)" >/dev/null 2>&1 || { echo "embdex: missing target archiver $(TARGET_AR)" >&2; exit 1; }
