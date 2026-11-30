@@ -172,16 +172,16 @@ deps:
 deps-build: deps
 	@mkdir -p "$(DEP_LIB_DIR)"
 	@for spec in $(foreach dep,$(DEP_NAMES),$(dep):$(call dep_path,$(dep))); do \
-		name=${spec%%:*}; path=${spec#*:}; \
+		name=$${spec%%:*}; path=$${spec#*:}; \
 		log=$$(mktemp) || exit 1; \
 		printf '==> lib%s $(TARGET)\n' "$$name"; \
-		$(MAKE) -s --no-print-directory -C "$path" "$(TARGET)" > "$$log" 2>&1; \
+		$(MAKE) -s --no-print-directory -C "$$path" "$(TARGET)" > "$$log" 2>&1; \
 		status=$$?; \
 		sed -e '/^emcmake: cmake -S /d' \
 			-e "s|^OK $(TARGET)$$|OK lib$$name $(TARGET)|" "$$log"; \
 		rm -f "$$log"; \
 		[ "$$status" -eq 0 ] || exit "$$status"; \
-		source="$path/bin/$(TARGET)/lib$$name.a"; \
+		source="$$path/bin/$(TARGET)/lib$$name.a"; \
 		target="$(DEP_LIB_DIR)/lib$$name.a"; \
 		test -f "$$source" || { echo "embdex: missing dependency for $(TARGET): $$source" >&2; exit 1; }; \
 		if ! cmp -s "$$source" "$$target"; then \
