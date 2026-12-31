@@ -10,6 +10,9 @@
 #if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
 #define _POSIX_C_SOURCE 200809L
 #endif
+#if defined(__APPLE__) && !defined(_DARWIN_C_SOURCE)
+#define _DARWIN_C_SOURCE
+#endif
 #include "libembdex.h"
 #include "libhnsw.h"
 #include "libkv.h"
@@ -23,11 +26,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
+#include <fcntl.h>
 #ifdef _WIN32
 #include <io.h>
 #include <windows.h>
 #else
-#include <fcntl.h>
+#include <sys/stat.h>
+#ifndef __EMSCRIPTEN__
+#include <sys/file.h>
+#endif
 #include <unistd.h>
 #endif
 #ifndef KC_EMBDEX_VERSION
@@ -48,6 +55,7 @@ const char *kc_embdex_strerror(int status)
         case KC_EMBDEX_EFORMAT: return "invalid database";
         case KC_EMBDEX_EINDEX: return "vector index failed";
         case KC_EMBDEX_EUTF8: return "invalid UTF-8 text";
+        case KC_EMBDEX_ECONFLICT: return "database changed; reopen before saving";
         default: return "unknown error";
     }
 }
@@ -75,6 +83,9 @@ struct kc_embdex_db {
     kc_embdex_collection_t *collections;
     size_t count;
     unsigned char *snapshot;
+    char *file_path;
+    size_t file_size;
+    uint64_t file_hash;
 };
 
 typedef struct {
@@ -1419,6 +1430,7 @@ void kc_embdex_db_close(kc_embdex_db_t *db)
         kc_embdex_db_release(&db->collections[i]);
     free(db->collections);
     free(db->snapshot);
+    free(db->file_path);
     free(db);
 }
 
@@ -1533,8 +1545,259 @@ static int kc_embdex_file_truncate(FILE *file, long size)
 #endif
 }
 
+typedef struct {
+#ifdef _WIN32
+    HANDLE handle;
+#else
+    int fd;
+#endif
+} kc_embdex_file_lock_t;
+
 /**
- * Replace one file with a fully written temporary snapshot.
+ * Open an existing ordinary file without following symbolic links.
+ * @param path Native filename.
+ * @param writable Nonzero for read and write access.
+ * @return Owned stream, or NULL with errno set.
+ */
+static FILE *kc_embdex_file_open(const char *path, int writable)
+{
+    FILE *file;
+#ifdef _WIN32
+    BY_HANDLE_FILE_INFORMATION info;
+    HANDLE handle = CreateFileA(path, GENERIC_READ |
+        (writable ? GENERIC_WRITE : 0), FILE_SHARE_READ |
+        FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
+        FILE_FLAG_OPEN_REPARSE_POINT, NULL);
+    int fd;
+
+    if (handle == INVALID_HANDLE_VALUE) {
+        DWORD error = GetLastError();
+
+        errno = error == ERROR_FILE_NOT_FOUND ||
+            error == ERROR_PATH_NOT_FOUND ? ENOENT : EIO;
+        return NULL;
+    }
+    if (GetFileType(handle) != FILE_TYPE_DISK ||
+        !GetFileInformationByHandle(handle, &info) ||
+        (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY |
+            FILE_ATTRIBUTE_REPARSE_POINT)) || info.nNumberOfLinks != 1) {
+        CloseHandle(handle);
+        errno = EIO;
+        return NULL;
+    }
+    fd = _open_osfhandle((intptr_t)handle,
+        _O_BINARY | (writable ? _O_RDWR : _O_RDONLY));
+    if (fd < 0) {
+        CloseHandle(handle);
+        return NULL;
+    }
+    file = _fdopen(fd, writable ? "rb+" : "rb");
+    if (file == NULL) _close(fd);
+#else
+    struct stat info;
+    int flags = writable ? O_RDWR : O_RDONLY;
+    int fd;
+
+#ifdef O_NOFOLLOW
+    flags |= O_NOFOLLOW;
+#endif
+#ifdef O_NONBLOCK
+    flags |= O_NONBLOCK;
+#endif
+    fd = open(path, flags);
+    if (fd < 0) return NULL;
+    if (fstat(fd, &info) != 0 || !S_ISREG(info.st_mode) ||
+        info.st_nlink != 1) {
+        close(fd);
+        errno = EIO;
+        return NULL;
+    }
+    file = fdopen(fd, writable ? "rb+" : "rb");
+    if (file == NULL) close(fd);
+#endif
+    return file;
+}
+
+/**
+ * Serialize native commits across independently opened handles.
+ * @param path Database filename.
+ * @param lock Receives the owned operation lock on success.
+ * @return Embdex status.
+ */
+static int kc_embdex_file_lock(const char *path, kc_embdex_file_lock_t *lock)
+{
+#ifdef __EMSCRIPTEN__
+    (void)path;
+    lock->fd = -1;
+    return KC_EMBDEX_OK;
+#else
+    const char suffix[] = ".embdex.lock";
+    size_t length = strlen(path);
+    char *name;
+    int status = KC_EMBDEX_EIO;
+
+    if (length > SIZE_MAX - sizeof(suffix)) return KC_EMBDEX_EINVAL;
+    name = malloc(length + sizeof(suffix));
+    if (name == NULL) return KC_EMBDEX_ENOMEM;
+    memcpy(name, path, length);
+    memcpy(name + length, suffix, sizeof(suffix));
+#ifdef _WIN32
+    OVERLAPPED offset = {0};
+    BY_HANDLE_FILE_INFORMATION info;
+
+    lock->handle = CreateFileA(name, GENERIC_READ | GENERIC_WRITE,
+        FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS,
+        FILE_FLAG_OPEN_REPARSE_POINT, NULL);
+    if (lock->handle != INVALID_HANDLE_VALUE) {
+        if (GetFileType(lock->handle) == FILE_TYPE_DISK &&
+            GetFileInformationByHandle(lock->handle, &info) &&
+            !(info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY |
+                FILE_ATTRIBUTE_REPARSE_POINT)) && info.nNumberOfLinks == 1 &&
+            LockFileEx(lock->handle, LOCKFILE_EXCLUSIVE_LOCK,
+                0, 1, 0, &offset))
+            status = KC_EMBDEX_OK;
+        else CloseHandle(lock->handle);
+    }
+#else
+    struct stat info;
+    int flags = O_RDWR | O_CREAT;
+    int result;
+
+#ifdef O_NOFOLLOW
+    flags |= O_NOFOLLOW;
+#endif
+#ifdef O_NONBLOCK
+    flags |= O_NONBLOCK;
+#endif
+    lock->fd = open(name, flags, 0600);
+    if (lock->fd >= 0) {
+        if (fstat(lock->fd, &info) == 0 && S_ISREG(info.st_mode) &&
+            info.st_nlink == 1 &&
+            fcntl(lock->fd, F_SETFD, FD_CLOEXEC) == 0) {
+            do {
+                result = flock(lock->fd, LOCK_EX);
+            } while (result < 0 && errno == EINTR);
+            if (result == 0) status = KC_EMBDEX_OK;
+        }
+        if (status != KC_EMBDEX_OK) close(lock->fd);
+    }
+#endif
+    free(name);
+    return status;
+#endif
+}
+
+/**
+ * Release a commit lock without unlinking its stable lock file.
+ * @param lock Owned operation lock.
+ * @return void
+ */
+static void kc_embdex_file_unlock(kc_embdex_file_lock_t *lock)
+{
+#ifdef __EMSCRIPTEN__
+    (void)lock;
+#elif defined(_WIN32)
+    OVERLAPPED offset = {0};
+
+    UnlockFileEx(lock->handle, 0, 1, 0, &offset);
+    CloseHandle(lock->handle);
+#else
+    close(lock->fd);
+#endif
+}
+
+/**
+ * Create an exclusive temporary file adjacent to the database.
+ * @param path Database filename.
+ * @param out Receives the owned temporary filename on success.
+ * @return Owned binary stream or NULL.
+ */
+static FILE *kc_embdex_file_temp(const char *path, char **out)
+{
+    size_t length = strlen(path);
+    char *name;
+    FILE *file = NULL;
+    int fd;
+
+    *out = NULL;
+    if (length > SIZE_MAX - 64) return NULL;
+    name = malloc(length + 64);
+    if (name == NULL) return NULL;
+#ifdef _WIN32
+    for (unsigned i = 0; i < 128; i++) {
+        HANDLE handle;
+
+        snprintf(name, length + 64, "%s.tmp.%lu.%lu.%u", path,
+            (unsigned long)GetCurrentProcessId(),
+            (unsigned long)GetTickCount(), i);
+        handle = CreateFileA(name, GENERIC_WRITE, 0, NULL, CREATE_NEW,
+            FILE_ATTRIBUTE_NORMAL, NULL);
+        if (handle == INVALID_HANDLE_VALUE) {
+            DWORD error = GetLastError();
+
+            if (error == ERROR_FILE_EXISTS || error == ERROR_ALREADY_EXISTS)
+                continue;
+            break;
+        }
+        fd = _open_osfhandle((intptr_t)handle, _O_BINARY | _O_WRONLY);
+        if (fd < 0) CloseHandle(handle);
+        else {
+            file = _fdopen(fd, "wb");
+            if (file == NULL) _close(fd);
+        }
+        if (file == NULL) DeleteFileA(name);
+        break;
+    }
+#else
+    snprintf(name, length + 64, "%s.tmp.XXXXXX", path);
+    fd = mkstemp(name);
+    if (fd >= 0) {
+        file = fdopen(fd, "wb");
+        if (file == NULL) {
+            close(fd);
+            remove(name);
+        }
+    }
+#endif
+    if (file == NULL) free(name);
+    else *out = name;
+    return file;
+}
+
+/**
+ * Synchronize the parent directory after renaming a native snapshot.
+ * @param path Database filename.
+ * @return Zero on success or nonzero on failure.
+ */
+static int kc_embdex_file_sync_parent(const char *path)
+{
+#if defined(_WIN32) || defined(__EMSCRIPTEN__)
+    (void)path;
+    return 0;
+#else
+    char *directory = kc_embdex_db_copy(path);
+    char *slash;
+    int fd, status;
+
+    if (directory == NULL) return 1;
+    slash = strrchr(directory, '/');
+    if (slash == NULL) {
+        free(directory);
+        directory = kc_embdex_db_copy(".");
+        if (directory == NULL) return 1;
+    } else if (slash == directory) slash[1] = 0;
+    else *slash = 0;
+    fd = open(directory, O_RDONLY | O_DIRECTORY);
+    free(directory);
+    if (fd < 0) return 1;
+    status = fsync(fd) != 0;
+    if (close(fd) != 0) status = 1;
+    return status;
+#endif
+}
+
+/**
+ * Replace one file with a fully written exclusive temporary snapshot.
  * @param path Destination filename.
  * @param data Serialized database snapshot.
  * @param size Exact snapshot length.
@@ -1544,20 +1807,11 @@ static int kc_embdex_file_base(const char *path,
     const unsigned char *data, size_t size)
 {
     unsigned char header[KC_EMBDEX_FILE_HEADER] = {0};
-    size_t path_size = strlen(path);
-    char *temporary;
-    FILE *file;
+    char *temporary = NULL;
+    FILE *file = kc_embdex_file_temp(path, &temporary);
     int status = KC_EMBDEX_EIO;
 
-    if (path_size > SIZE_MAX - 5) return KC_EMBDEX_EINVAL;
-    temporary = (char *)malloc(path_size + 5);
-    if (temporary == NULL) return KC_EMBDEX_ENOMEM;
-    snprintf(temporary, path_size + 5, "%s.tmp", path);
-    file = fopen(temporary, "wb");
-    if (file == NULL) {
-        free(temporary);
-        return KC_EMBDEX_EIO;
-    }
+    if (file == NULL) return status;
     memcpy(header, kc_embdex_file_magic, 8);
     kc_embdex_file_write32(header + 8, 1);
     kc_embdex_file_write64(header + 16, (uint64_t)size);
@@ -1578,6 +1832,7 @@ static int kc_embdex_file_base(const char *path,
 #else
     if (rename(temporary, path) != 0) goto failed;
 #endif
+    if (kc_embdex_file_sync_parent(path) != 0) goto failed;
     status = KC_EMBDEX_OK;
 failed:
     if (file != NULL) fclose(file);
@@ -1623,6 +1878,7 @@ static int kc_embdex_file_apply(const unsigned char *header,
         memcmp(frame + payload_size + 8,
             kc_embdex_commit_magic, 8) != 0 ||
         next_size == 0 || next_size > SIZE_MAX / 2 ||
+        (next_size > previous_size && next_size - previous_size > payload_size) ||
         payload_size > SIZE_MAX - KC_EMBDEX_FRAME_HEADER - 16)
         return KC_EMBDEX_EFORMAT;
     signed_frame = (unsigned char *)malloc(
@@ -1687,7 +1943,7 @@ static int kc_embdex_file_load(const char *path,
     unsigned char frame_header[KC_EMBDEX_FRAME_HEADER];
     unsigned char *current = NULL;
     size_t current_size = 0;
-    FILE *file = fopen(path, "rb");
+    FILE *file = kc_embdex_file_open(path, 0);
     int status = KC_EMBDEX_EFORMAT;
 
     *out = NULL;
@@ -1870,7 +2126,7 @@ static int kc_embdex_file_delta(const unsigned char *previous,
 static int kc_embdex_file_append(const char *path,
     const unsigned char *frame, size_t size, long committed)
 {
-    FILE *file = fopen(path, "rb+");
+    FILE *file = kc_embdex_file_open(path, 1);
     int fail = 0;
 
     if (file == NULL) return KC_EMBDEX_EIO;
@@ -1903,6 +2159,17 @@ int kc_embdex_db_open_file(kc_embdex_db_t **out, const char *path)
         &committed, &physical);
     if (status != KC_EMBDEX_OK) return status;
     status = kc_embdex_db_open(out, data, size);
+    if (status == KC_EMBDEX_OK) {
+        (*out)->file_path = kc_embdex_db_copy(path);
+        if ((*out)->file_path == NULL) {
+            kc_embdex_db_close(*out);
+            *out = NULL;
+            status = KC_EMBDEX_ENOMEM;
+        } else {
+            (*out)->file_size = size;
+            (*out)->file_hash = kc_embdex_file_hash(data, size);
+        }
+    }
     free(data);
     return status;
 }
@@ -1920,14 +2187,31 @@ int kc_embdex_db_save(kc_embdex_db_t *db, const char *path)
     const void *current = NULL;
     size_t previous_size = 0, current_size = 0, frame_size = 0;
     long committed = 0, physical = 0;
+    kc_embdex_file_lock_t lock;
+    char *saved_path;
     int status;
 
     if (db == NULL || path == NULL || !*path) return KC_EMBDEX_EINVAL;
     status = kc_embdex_db_export(db, &current, &current_size);
     if (status != KC_EMBDEX_OK) return status;
+    saved_path = kc_embdex_db_copy(path);
+    if (saved_path == NULL) return KC_EMBDEX_ENOMEM;
+    status = kc_embdex_file_lock(path, &lock);
+    if (status != KC_EMBDEX_OK) {
+        free(saved_path);
+        return status;
+    }
     status = kc_embdex_file_load(path, &previous, &previous_size,
         &committed, &physical);
-    if (status != KC_EMBDEX_OK) return status;
+    if (status != KC_EMBDEX_OK) goto done;
+    if (db->file_path != NULL &&
+        ((previous != NULL && (previous_size != db->file_size ||
+            kc_embdex_file_hash(previous, previous_size) != db->file_hash)) ||
+        (previous == NULL && db->file_size != 0 &&
+            strcmp(path, db->file_path) == 0))) {
+        status = KC_EMBDEX_ECONFLICT;
+        goto done;
+    }
     if (previous == NULL) {
         status = kc_embdex_file_base(path, current, current_size);
     } else if (previous_size == current_size &&
@@ -1943,6 +2227,16 @@ int kc_embdex_db_save(kc_embdex_db_t *db, const char *path)
             status = kc_embdex_file_append(path, frame,
                 frame_size, committed);
     }
+    if (status == KC_EMBDEX_OK) {
+        free(db->file_path);
+        db->file_path = saved_path;
+        saved_path = NULL;
+        db->file_size = current_size;
+        db->file_hash = kc_embdex_file_hash(current, current_size);
+    }
+done:
+    kc_embdex_file_unlock(&lock);
+    free(saved_path);
     free(frame);
     free(previous);
     return status;

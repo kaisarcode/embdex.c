@@ -7,6 +7,7 @@
 
 BIN_DIR := bin
 BUILD_DIR := .build
+DIST_DIR := dist
 WINE ?= wine
 WINE_X86_64_CC ?= x86_64-w64-mingw32-gcc
 WINE_X86_64_CXX ?= x86_64-w64-mingw32-g++
@@ -21,6 +22,7 @@ endif
 OSXCROSS_ROOT ?= $(HOME)/.local/share/osxcross/target
 OSXCROSS_X86_64_AR := $(shell ls "$(OSXCROSS_ROOT)"/bin/x86_64-apple-darwin*-ar 2>/dev/null | sort -V | tail -n 1)
 OSXCROSS_AARCH64_AR := $(shell ls "$(OSXCROSS_ROOT)"/bin/aarch64-apple-darwin*-ar 2>/dev/null | sort -V | tail -n 1)
+MACOSX_DEPLOYMENT_TARGET ?= 11.0
 IOS_DEPLOYMENT_TARGET ?= 13.0
 IPHONEOS_SDK ?= $(shell ls -d "$(OSXCROSS_ROOT)"/SDK/iPhoneOS*.sdk 2>/dev/null | sort -V | tail -n 1)
 IPHONESIMULATOR_SDK ?= $(shell ls -d "$(OSXCROSS_ROOT)"/SDK/iPhoneSimulator*.sdk 2>/dev/null | sort -V | tail -n 1)
@@ -68,9 +70,14 @@ SUPPORTED_TARGETS := $(LINUX_TARGETS) $(WINDOWS_TARGETS) \
     $(MACOS_TARGETS) $(IOS_TARGETS) $(ANDROID_TARGETS) $(WASM_TARGETS)
 
 .DEFAULT_GOAL := $(NATIVE_TARGET)
-.PHONY: all test wine wasm clean build-target check-deps deps-build deps $(SUPPORTED_TARGETS)
+.PHONY: all test wine wasm clean dist pack build-target check-deps deps-build deps $(SUPPORTED_TARGETS)
 
+ifneq ($(filter dist,$(MAKECMDGOALS)),)
+all:
+	@:
+else
 all: $(SUPPORTED_TARGETS)
+endif
 
 define linux_target
 linux/$(1):
@@ -206,6 +213,7 @@ check-deps: deps-build
 	done
 
 build-target: check-deps
+	@rm -f "$(BUILD_DIR)/$(TARGET)/package.ready" "$(BUILD_DIR)/$(TARGET)/package.files"
 	@echo "==> embdex $(TARGET)"
 	@mkdir -p "$(OUT_DIR)"
 	@case "$(TARGET)" in \
@@ -220,6 +228,7 @@ build-target: check-deps
 	extra=""; \
 	library_only=""; \
 	case "$(TARGET)" in \
+		macos/*) extra="-DCMAKE_OSX_DEPLOYMENT_TARGET=$(MACOSX_DEPLOYMENT_TARGET)" ;; \
 		android/*) \
 			case "$(TARGET)" in \
 				android/aarch64) abi=arm64-v8a ;; \
@@ -273,10 +282,32 @@ build-target: check-deps
 		cp "src/libembdex.js" "$(OUT_DIR)/libembdex.js" && \
 		printf '%s\n' '{"type":"module"}' > "$(OUT_DIR)/package.json"; \
 	fi
+	@set -e; files="libembdex.a"; \
+		for dep in $(DEP_NAMES); do \
+			cp "$(DEP_LIB_DIR)/lib$$dep.a" "$(OUT_DIR)/"; \
+			files="$$files lib$$dep.a"; \
+		done; \
+		case "$(TARGET)" in \
+			ios/*|iossim/*) ;; \
+			wasm/*) files="$$files libembdex.mjs libembdex.wasm libembdex.js package.json" ;; \
+			windows/*) \
+				files="$$files libembdex.dll libembdex.dll.a embdex.exe"; \
+				for dll in libgcc_s_seh-1.dll libgcc_s_dw2-1.dll libstdc++-6.dll libwinpthread-1.dll; do \
+					path=$$("$(TARGET_CXX)" -print-file-name=$$dll); \
+					if test -f "$$path"; then \
+						cp "$$path" "$(OUT_DIR)/"; files="$$files $$dll"; \
+					fi; \
+				done ;; \
+			*) files="$$files libembdex.$(TARGET_EXT) embdex$(TARGET_CLI_EXT)" ;; \
+		esac; \
+		for file in $$files; do test -f "$(OUT_DIR)/$$file"; done; \
+		printf '%s\n' $$files > "$(BUILD_DIR)/$(TARGET)/package.files"; \
+		printf '%s\n' "$(KC_VERSION)" > "$(BUILD_DIR)/$(TARGET)/package.ready"
 	@echo "OK embdex $(TARGET)"
 
 $(BUILD_DIR)/test/embdex-test: src/test.c src/libembdex.h $(BIN_DIR)/$(NATIVE_TARGET)/libembdex.$(NATIVE_EXT)
 	@mkdir -p "$(BUILD_DIR)/test"
+	@echo "Compiling native tests"
 	@$(CC) -std=c11 -O2 -Wall -Wextra -Werror -DKC_TEST_VERSION=\"$(KC_VERSION)\" -Isrc \
 		$(DEP_INCLUDES) \
 		-o "$@" src/test.c -L"$(BIN_DIR)/$(NATIVE_TARGET)" \
@@ -293,8 +324,11 @@ test:
 		if ! command -v "$$node" >/dev/null 2>&1; then \
 			echo "Missing Emscripten test runtime: $$node" >&2; exit 1; \
 		fi; \
-		$(MAKE) -s --no-print-directory wasm/wasm32 || exit 1; \
+		test "$$(cat "$(BUILD_DIR)/wasm/wasm32/package.ready" 2>/dev/null)" = "$(KC_VERSION)" || \
+			{ echo "embdex: missing current WASM build; run make wasm/wasm32"; exit 1; }; \
+		echo "==> embdex tests wasm/wasm32"; \
 		mkdir -p "$(BUILD_DIR)/test-wasm" || exit 1; \
+		echo "Compiling WebAssembly tests"; \
 		"$(WASM_EMCC)" -std=c11 -O2 -msimd128 -Wall -Wextra -Werror -DKC_TEST_VERSION=\"$(KC_VERSION)\" -Isrc \
 			$(DEP_INCLUDES) -c -o "$(BUILD_DIR)/test-wasm/embdex-test.o" src/test.c || exit 1; \
 		"$(WASM_EMCXX)" -msimd128 -o "$(BUILD_DIR)/test-wasm/embdex-test.js" \
@@ -313,7 +347,9 @@ test:
 			! command -v "$(WINE_X86_64_CXX)" >/dev/null 2>&1; then \
 			echo "Missing Windows cross-compilers" >&2; exit 1; \
 		fi; \
-		$(MAKE) -s --no-print-directory windows/x86_64 || exit 1; \
+		test "$$(cat "$(BUILD_DIR)/windows/x86_64/package.ready" 2>/dev/null)" = "$(KC_VERSION)" || \
+			{ echo "embdex: missing current Windows build; run make windows/x86_64"; exit 1; }; \
+		echo "==> embdex tests windows/x86_64"; \
 		for file in libembdex.dll libembdex.dll.a embdex.exe; do \
 			if [ ! -f "$(BIN_DIR)/windows/x86_64/$$file" ]; then \
 				echo "Missing Windows artifact: $$file; run make windows/x86_64" >&2; \
@@ -321,35 +357,40 @@ test:
 			fi; \
 		done; \
 		mkdir -p "$(BUILD_DIR)/test-wine" || exit 1; \
+		echo "Compiling Windows tests"; \
 		"$(WINE_X86_64_CC)" -std=c11 -O2 -Wall -Wextra -Werror -DKC_TEST_VERSION=\"$(KC_VERSION)\" -Isrc \
 			$(DEP_INCLUDES) -o "$(BUILD_DIR)/test-wine/embdex-test.exe" src/test.c \
 			-L"$(BIN_DIR)/windows/x86_64" -lembdex \
 			|| exit 1; \
-		cp "$(BIN_DIR)/windows/x86_64/libembdex.dll" \
-			"$(BIN_DIR)/windows/x86_64/embdex.exe" \
-			"$(BUILD_DIR)/test-wine/" || exit 1; \
+		scratch=$$(mktemp -d "$(CURDIR)/$(BUILD_DIR)/test-wine/run.XXXXXX") || exit 1; \
+		trap 'rm -rf "$$scratch"' EXIT; \
+		cp "$(BUILD_DIR)/test-wine/embdex-test.exe" "$(BIN_DIR)/windows/x86_64/libembdex.dll" \
+			"$(BIN_DIR)/windows/x86_64/embdex.exe" "$$scratch/" || exit 1; \
 		for dll in \
 			"$$($(WINE_X86_64_CC) -print-file-name=libgcc_s_seh-1.dll)" \
 			"$$($(WINE_X86_64_CXX) -print-file-name=libstdc++-6.dll)" \
 			"$$($(WINE_X86_64_CXX) -print-file-name=libwinpthread-1.dll)"; do \
 			if [ -f "$$dll" ]; then \
-				cp "$$dll" "$(BUILD_DIR)/test-wine/" || exit 1; \
+				cp "$$dll" "$$scratch/" || exit 1; \
 			fi; \
 		done; \
-		(cd "$(BUILD_DIR)/test-wine" && \
+		(cd "$$scratch" && \
 			EGL_LOG_LEVEL=fatal WINEDEBUG=-all "$(WINE)" embdex-test.exe all); \
 	else \
-		$(MAKE) -s --no-print-directory $(NATIVE_TARGET) || exit 1; \
+		test "$$(cat "$(BUILD_DIR)/$(NATIVE_TARGET)/package.ready" 2>/dev/null)" = "$(KC_VERSION)" || \
+			{ echo "embdex: missing current native build; run make"; exit 1; }; \
+		echo "==> embdex tests $(NATIVE_TARGET)"; \
 		$(MAKE) -s --no-print-directory "$(BUILD_DIR)/test/embdex-test" || exit 1; \
-		cp "$(BIN_DIR)/$(NATIVE_TARGET)/embdex$(TARGET_CLI_EXT)" \
-			"$(BUILD_DIR)/test/" || exit 1; \
-		(cd "$(BUILD_DIR)/test" && \
+		scratch=$$(mktemp -d "$(CURDIR)/$(BUILD_DIR)/test/run.XXXXXX") || exit 1; \
+		trap 'rm -rf "$$scratch"' EXIT; \
+		cp "$(BIN_DIR)/$(NATIVE_TARGET)/embdex$(TARGET_CLI_EXT)" "$$scratch/" || exit 1; \
+		(cd "$$scratch" && \
 			LD_LIBRARY_PATH="$(CURDIR)/$(BIN_DIR)/$(NATIVE_TARGET):$$LD_LIBRARY_PATH" \
 			DYLD_LIBRARY_PATH="$(CURDIR)/$(BIN_DIR)/$(NATIVE_TARGET):$$DYLD_LIBRARY_PATH" \
-			./embdex-test combined || exit 1; \
+			"$(CURDIR)/$(BUILD_DIR)/test/embdex-test" combined || exit 1; \
 			if ./embdex --help | grep -q '^Commands:' && \
 			./embdex --version | grep -Fxq "$(KC_VERSION)" && \
-			rm -f cli-test.bin && \
+			rm -f cli-test.bin cli-test.bin.embdex.lock && \
 			./embdex new cli-test.bin && \
 			./embdex new cli-test.bin --collection products --dimension 2 && \
 			./embdex set cli-test.bin --collection products --id shoes \
@@ -363,6 +404,9 @@ test:
 				--offset 1 | grep -q '"id":"shoes"' && \
 			./embdex get cli-test.bin --collection products --filter \
 				'{"category":"sport"}' | grep -q '"total":1' && \
+			./embdex get cli-test.bin --collection products --id shoes \
+				| grep -q '"category":"sport"' && \
+			./embdex new cli-test.bin && \
 			./embdex get cli-test.bin --collection products --id shoes \
 				| grep -q '"category":"sport"' && \
 			./embdex search cli-test.bin --collection products --vector 1,0 \
@@ -382,13 +426,13 @@ test:
 			./embdex del cli-test.bin --collection products --id shoes && \
 			./embdex get cli-test.bin --collection products \
 				| grep -q '"total":1' && \
-			rm -f cli-test.bin; then \
-				echo '[25/25] [PASS] cli_commands: CLI commands, named options and invalid arguments'; \
-				echo '25 passed, 0 failed'; \
+			rm -f cli-test.bin cli-test.bin.embdex.lock; then \
+				echo '[34/34] [PASS] cli_commands: CLI commands, named options and invalid arguments'; \
+				echo '34 passed, 0 failed'; \
 			else \
-				rm -f cli-test.bin; \
-				echo '[25/25] [FAIL] cli_commands: CLI commands, named options and invalid arguments' >&2; \
-				echo '24 passed, 1 failed'; \
+				rm -f cli-test.bin cli-test.bin.embdex.lock; \
+				echo '[34/34] [FAIL] cli_commands: CLI commands, named options and invalid arguments' >&2; \
+				echo '33 passed, 1 failed'; \
 				exit 1; \
 			fi); \
 	fi
@@ -407,6 +451,41 @@ wasm:
 	fi
 	@:
 
+ifeq ($(filter all,$(MAKECMDGOALS)),all)
+DIST_TARGETS := $(foreach target,$(SUPPORTED_TARGETS),$(if $(wildcard $(BUILD_DIR)/$(target)/package.ready),$(target)))
+else
+DIST_TARGETS := $(NATIVE_TARGET)
+endif
+
+dist:
+	@test -n "$(strip $(DIST_TARGETS))" || { echo "embdex: no built distribution targets; run make all"; exit 1; }
+	@set -e; for target in $(DIST_TARGETS); do \
+		$(MAKE) -s --no-print-directory pack TARGET="$$target"; \
+	done
+
+pack:
+	@test -n "$(filter $(TARGET),$(SUPPORTED_TARGETS))"
+	@test "$$(cat "$(BUILD_DIR)/$(TARGET)/package.ready" 2>/dev/null)" = "$(KC_VERSION)" || \
+		{ echo "embdex: missing current artifacts; run make $(TARGET)"; exit 1; }
+	@set -e; package=$$(mktemp -d "$(CURDIR)/$(BUILD_DIR)/package.XXXXXX"); \
+		trap 'rm -rf "$$package"' EXIT; \
+		out="$$package/embdex"; \
+		mkdir -p "$$out/licenses/parson" "$(DIST_DIR)"; \
+		while IFS= read -r file; do cp "$(BIN_DIR)/$(TARGET)/$$file" "$$out/"; done \
+			< "$(BUILD_DIR)/$(TARGET)/package.files"; \
+		cp src/libembdex.h LICENSE COPYING "$$out/"; \
+		for spec in $(foreach dep,$(DEP_NAMES),$(dep):$(call dep_path,$(dep))); do \
+			name=$${spec%%:*}; source=$${spec#*:}; \
+			mkdir -p "$$out/licenses/lib$$name"; \
+			cp "$$source/src/lib$$name.h" "$$out/"; \
+			cp "$$source/LICENSE" "$$source/COPYING" "$$out/licenses/lib$$name/"; \
+		done; \
+		sed -n '2,/^ *\*\//{ /^ *\*\//d; p; }' lib/parson/parson.h > "$$out/licenses/parson/LICENSE"; \
+		(cd "$$package" && zip -0qr embdex.zip embdex); \
+		mv "$$package/embdex.zip" "$(DIST_DIR)/embdex-$(subst /,-,$(TARGET)).zip"
+	@echo "OK $(DIST_DIR)/embdex-$(subst /,-,$(TARGET)).zip"
+
 clean:
-	@rm -rf "$(BIN_DIR)" "$(BUILD_DIR)"
+	@cmake -DDEPS_CLEAN=ON -P deps.cmake
+	@rm -rf "$(BIN_DIR)" "$(BUILD_DIR)" "$(DIST_DIR)"
 	@echo "OK clean"

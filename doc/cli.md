@@ -18,6 +18,9 @@ embdex set database.bin --collection products --id boots \
   --metadata '{"type":"outdoor"}'
 ```
 
+Run `new` without a Collection to initialize a missing database. It
+does not clear an existing database.
+
 A Collection declares its fixed vector dimension and distance metric.
 The default metric is cosine; use `--metric inner` or `--metric l2` when
 needed. `--model <name>` optionally stores a model identifier without
@@ -86,5 +89,9 @@ embdex del database.bin --collection products --id boots
 
 The first command deletes only metadata; the second removes the Record,
 including its metadata and every reference.
+
+If another writer commits after a command opens the file, the write
+fails with a conflict instead of overwriting newer data. Re-run the
+intended command against the latest state.
 
 Use `embdex --help` for all options.

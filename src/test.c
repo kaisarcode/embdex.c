@@ -16,7 +16,7 @@
 static int count = 0;
 static int failure = 0;
 static int passed = 0;
-static int test_case_total = 24;
+static int test_case_total = 33;
 
 /**
  * Validate one paginated logical Record.
@@ -72,6 +72,141 @@ static void require(int condition, const char *name, const char *detail)
     passed++;
     printf("[%d/%d] [PASS] %s: %s\n", passed, test_case_total,
         name, detail);
+}
+
+/**
+ * Write a complete binary fixture to a test file.
+ * @param path Test filename.
+ * @param data Bytes to write.
+ * @param size Byte count.
+ * @return Nonzero on success.
+ */
+static int write_fixture(const char *path, const void *data, size_t size)
+{
+    FILE *file = fopen(path, "wb");
+    int ok;
+
+    if (file == NULL) return 0;
+    ok = fwrite(data, 1, size, file) == size;
+    return fclose(file) == 0 && ok;
+}
+
+/**
+ * Read a complete binary fixture for corruption and recovery checks.
+ * @param path Test filename.
+ * @param size Receives the byte count.
+ * @return Owned bytes, or NULL on failure.
+ */
+static unsigned char *read_fixture(const char *path, size_t *size)
+{
+    FILE *file = fopen(path, "rb");
+    unsigned char *bytes = NULL;
+    long length;
+
+    *size = 0;
+    if (file == NULL) return NULL;
+    if (fseek(file, 0, SEEK_END) != 0 ||
+        (length = ftell(file)) <= 0 ||
+        fseek(file, 0, SEEK_SET) != 0) goto done;
+    bytes = malloc((size_t)length);
+    if (bytes != NULL &&
+        fread(bytes, 1, (size_t)length, file) == (size_t)length) {
+        *size = (size_t)length;
+    } else {
+        free(bytes);
+        bytes = NULL;
+    }
+done:
+    fclose(file);
+    return bytes;
+}
+
+/**
+ * Exercise native file ownership, journal recovery and commit conflicts.
+ * @return void
+ */
+static void file_cases(void)
+{
+    kc_embdex_db_t *left = NULL, *right = NULL, *reopened = NULL;
+    unsigned char *bytes;
+    const float vector[3] = {1, 0, 0};
+    const char sentinel[] = "unrelated data";
+    size_t size = 0;
+    const char *paths[] = {"file-test.bin", "file-test.bin.tmp",
+        "file-test.bin.embdex.lock", "file-incomplete.bin",
+        "file-corrupt.bin", "file-missing.bin",
+        "file-missing.bin.embdex.lock", "file-copy.bin",
+        "file-copy.bin.embdex.lock"};
+    for (size_t i = 0; i < sizeof(paths) / sizeof(paths[0]); i++)
+        remove(paths[i]);
+
+    require(write_fixture("file-test.bin.tmp", sentinel, sizeof(sentinel)) &&
+        kc_embdex_db_open_file(&left, "file-test.bin") == KC_EMBDEX_OK &&
+        kc_embdex_db_collection(left, "test", NULL, 3,
+            KC_HNSW_METRIC_COSINE) == KC_EMBDEX_OK &&
+        kc_embdex_db_set(left, "test", "initial", "Initial", vector) == KC_EMBDEX_OK &&
+        kc_embdex_db_save(left, "file-test.bin") == KC_EMBDEX_OK,
+        "file_create",
+        "Save an independent portable database");
+
+    bytes = read_fixture("file-test.bin.tmp", &size);
+    require(bytes != NULL && size == sizeof(sentinel) &&
+        memcmp(bytes, sentinel, size) == 0,
+        "file_temporary", "Preserve preexisting neighboring files");
+    free(bytes);
+
+    require(kc_embdex_db_open_file(&right, "file-test.bin") == KC_EMBDEX_OK &&
+        kc_embdex_db_set(left, "test", "fresh", "Fresh", vector) == KC_EMBDEX_OK &&
+        kc_embdex_db_save(left, "file-test.bin") == KC_EMBDEX_OK,
+        "file_commit", "Commit a new reference through the current handle");
+
+    count = 0;
+    require(kc_embdex_db_set(right, "test", "stale", "Stale", vector) == KC_EMBDEX_OK &&
+        kc_embdex_db_save(right, "file-test.bin") == KC_EMBDEX_ECONFLICT &&
+        kc_embdex_db_open_file(&reopened, "file-test.bin") == KC_EMBDEX_OK &&
+        kc_embdex_db_get(reopened, "test", "fresh", receive, "fresh") == KC_EMBDEX_OK &&
+        count == 1 && !failure,
+        "file_conflict", "Reject a stale save without losing the committed reference");
+    kc_embdex_db_close(reopened);
+    reopened = NULL;
+
+    bytes = read_fixture("file-test.bin", &size);
+    count = 0;
+    require(bytes != NULL && size > 1 &&
+        write_fixture("file-incomplete.bin", bytes, size - 1) &&
+        kc_embdex_db_open_file(&reopened, "file-incomplete.bin") == KC_EMBDEX_OK &&
+        kc_embdex_db_get(reopened, "test", "initial", receive, "initial") == KC_EMBDEX_OK &&
+        count == 1 && !failure,
+        "file_recover", "Restore the previous snapshot after a torn final frame");
+    count = 0;
+    require(kc_embdex_db_get(reopened, "test", "fresh", receive, NULL) == KC_EMBDEX_OK &&
+        count == 0, "file_recover_boundary", "Do not expose a partially committed reference");
+    kc_embdex_db_close(reopened);
+    reopened = NULL;
+
+    bytes[size - 1] ^= 1;
+    require(write_fixture("file-corrupt.bin", bytes, size) &&
+        kc_embdex_db_open_file(&reopened, "file-corrupt.bin") == KC_EMBDEX_EFORMAT &&
+        reopened == NULL, "file_corruption", "Reject a corrupt complete commit");
+    free(bytes);
+
+    require(kc_embdex_db_save(left, "file-copy.bin") == KC_EMBDEX_OK &&
+        remove("file-copy.bin") == 0 &&
+        kc_embdex_db_save(left, "file-copy.bin") == KC_EMBDEX_ECONFLICT,
+        "file_copy", "Save a new copy but do not recreate a removed loaded file");
+    kc_embdex_db_close(left);
+    kc_embdex_db_close(right);
+    left = right = NULL;
+
+    require(kc_embdex_db_open_file(&left, "file-missing.bin") == KC_EMBDEX_OK &&
+        kc_embdex_db_open_file(&right, "file-missing.bin") == KC_EMBDEX_OK &&
+        kc_embdex_db_save(left, "file-missing.bin") == KC_EMBDEX_OK &&
+        kc_embdex_db_save(right, "file-missing.bin") == KC_EMBDEX_ECONFLICT,
+        "file_create_conflict", "Reject a stale create after another writer creates the file");
+    kc_embdex_db_close(left);
+    kc_embdex_db_close(right);
+    for (size_t i = 0; i < sizeof(paths) / sizeof(paths[0]); i++)
+        remove(paths[i]);
 }
 
 /**
@@ -238,6 +373,7 @@ int main(int argc, char **argv)
         "Vector references remain after metadata removal");
     kc_embdex_db_close(copy);
     kc_embdex_db_close(db);
+    file_cases();
     if (!combined) printf("%d passed, 0 failed\n", passed);
     return 0;
 }

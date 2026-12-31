@@ -73,10 +73,10 @@ of silently making corrupted records available. New writes first discard
 an incomplete suffix and then append a new commit.
 
 When historical frames make the physical file significantly larger than its
-live snapshot, Embdex compacts into a new base using a temporary file in the
-same directory and a rename. The temporary `.tmp` file is not part of the
-committed database; it may remain after an interrupted compaction and can
-be discarded after recovery.
+live snapshot, Embdex compacts into a new base using an exclusive
+temporary file in the same directory and a rename. An uncommitted
+temporary file may remain after an interrupted compaction and can be
+discarded after recovery. It is not part of the committed database.
 
 ## Consistency and ownership
 
@@ -87,20 +87,32 @@ vector does not trigger a graph replacement.
 
 The persistence protocol is separate from the in-memory publication
 contract. Native commits flush file buffers and request filesystem
-synchronization before reporting success. Actual power-loss guarantees
-depend on platform and filesystem behavior, particularly directory metadata
-synchronization after rename.
+synchronization before reporting success. Compaction also synchronizes
+the parent directory on native POSIX targets or uses a write-through
+replacement on Windows. Actual power-loss guarantees depend on the
+platform and filesystem.
 
-Each database file supports one writer. There are no process locks or
-concurrent-writer conflict detection. Readers that reopen a file recover the
-last complete verified state; already-open database handles retain their own
-snapshots.
+Native commits are serialized by an operating-system lock on an empty
+sibling `FILE.embdex.lock`. The lock contains no database data and must
+not be deleted while any process may be using the file. File-backed
+handles remember the state they opened or last saved. A conflicting
+commit returns `KC_EMBDEX_ECONFLICT` rather than overwriting a newer
+snapshot. Reopen the database before retrying a conflicting operation.
+
+Readers that reopen a file recover the last complete verified state;
+already-open handles retain their own snapshots. A new database can be
+saved to a new path; saving an unbound in-memory snapshot is an explicit
+replacement of the destination. Native database files must be ordinary
+files without symbolic or multiple hard links. Use a trusted parent
+directory. An I/O error can leave the outcome uncertain; reopen and
+verify before retrying.
 Corrupted complete frames are rejected. The checksum detects accidental
 corruption and is not a cryptographic authenticity mechanism.
 
 The committed database requires no external files. Browser/WASM applications
 use portable in-memory snapshot bytes; saving them to IndexedDB or other
 browser storage is the application's explicit persistence choice.
+Hosts must serialize independent WebAssembly instances sharing storage.
 
 ## Limits and performance
 

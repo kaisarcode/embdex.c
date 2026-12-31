@@ -1,6 +1,6 @@
 {
   "name": "embdex",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Small portable embeddable vector database with independent collections and similarity search",
   "author": "KaisarCode",
   "license": "LGPL-3.0-only",

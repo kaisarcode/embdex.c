@@ -11,16 +11,21 @@ in a collection must share a compatible vector space.
 
 ## Quick start
 
+Download the archive for your platform from
+[releases](https://github.com/kaisarcode/embdex.c/releases), extract it, and
+run the CLI from the `embdex/` directory. No service, model, account, or
+embedding provider is required.
+
 Create a database, store a reference and search with a vector:
 
 ```sh
-embdex new database.bin
-embdex new database.bin --collection products --dimension 2
-embdex set database.bin --collection products --id shoes \
+./embdex new database.bin
+./embdex new database.bin --collection products --dimension 2
+./embdex set database.bin --collection products --id shoes \
   --reference "Running shoes" --vector 0,1 \
   --metadata '{"description":"Lightweight running shoes","type":"footwear"}'
-embdex get database.bin --collection products
-embdex search database.bin --collection products --vector 0,1
+./embdex get database.bin --collection products
+./embdex search database.bin --collection products --vector 0,1
 ```
 
 The two-dimensional vectors are illustrative; a real application passes
@@ -47,51 +52,24 @@ but is not interpreted by the database.
 
 - [Public API](doc/api.md) - store, retrieve and search vectors
 - [CLI](doc/cli.md) - use Embdex from the command line
-- [Database format](doc/database-format.md) - portable storage
+- [Database format](doc/database-format.md) - portable storage and integrity
+- [Build and distribution](doc/build.md) - prerequisites, tests and packages
+- [Changelog](CHANGELOG.md) - version history
 
 ## Build
 
-Clone Embdex and run `make`:
+Build from the source checkout with the required host toolchain:
 
 ```sh
 git clone https://gitlab.com/kaisarcode/embdex.c.git
 cd embdex.c
+make
+make test
 ```
 
-`make` clones any missing kclib from its `master` branch into
-`lib/kaisarcode/`. That directory is ignored by Git and does not use Git
-submodules. It invokes each library's Makefile to build `libhnsw`, `libkv` and
-`libmmap` for the requested target, then builds Embdex.
-
-```sh
-make                 # Native target
-make all             # All supported targets
-make test            # Native tests
-make test wine       # Windows tests using Wine
-make test wasm       # WebAssembly tests
-```
-
-Build products remain under `bin/<platform>/<architecture>/`. The appropriate
-toolchains must be available for each requested target.
-
-## Dependencies
-
-Git dependencies are declared in `manifest.json` with a repository URL,
-an exact Git tag or full commit ID, and a project-relative checkout path.
-`make deps` synchronizes the declared revisions; ordinary builds do this
-automatically before compiling dependencies for the selected target.
-
-The resolver requires Git and host CMake 3.19 or later for JSON parsing.
-It preserves independent Git repositories and does not fetch when the
-requested revision is already available locally. A different revision
-is selected with a detached checkout. Existing local changes, a different
-origin, invalid paths and non-Git directories cause an error without
-overwriting existing files.
-
-To change a dependency version, edit its `ref` in the manifest and run
-`make` or `make deps`. There is no automatic update to newer releases.
-Move any old dependency source directory without Git metadata out of
-the declared path before installing; the resolver never deletes it.
+The first build fetches the exact dependency revisions declared in
+`manifest.json`. See [build and distribution](doc/build.md) for target
+requirements, dependency synchronization and packaging.
 
 ## License
 

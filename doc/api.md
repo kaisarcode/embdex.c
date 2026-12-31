@@ -135,3 +135,13 @@ collection mutation or close. The native API accepts a caller-supplied JSON docu
 
 The optional model string identifies the vector space associated with a
 collection. In C, pass NULL when no model identifier is needed.
+
+Native file handles retain their last observed committed snapshot.
+If another writer commits first, `kc_embdex_db_save` returns
+`KC_EMBDEX_ECONFLICT` without replacing the newer snapshot. Reopen the
+database, reapply the intended change, and save again. An in-memory
+snapshot opened through `kc_embdex_db_open` can be explicitly saved as
+a replacement of a destination file.
+
+See [database format and consistency](database-format.md) for file
+ownership, locking and persistence guarantees.

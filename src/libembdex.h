@@ -24,6 +24,7 @@ extern "C" {
 #define KC_EMBDEX_EFORMAT -4
 #define KC_EMBDEX_EINDEX -6
 #define KC_EMBDEX_EUTF8 -7
+#define KC_EMBDEX_ECONFLICT -8
 
 typedef struct kc_embdex_db kc_embdex_db_t;
 
@@ -132,6 +133,7 @@ int kc_embdex_db_open_file(kc_embdex_db_t **out, const char *path);
 /**
  * Commit a portable database to one file using changed-region journaling.
  * Completed commits remain recoverable after an interrupted append.
+ * Returns KC_EMBDEX_ECONFLICT if the observed file has changed.
  * @param db Database containing the desired state.
  * @param path Destination database filename.
  * @return KC_EMBDEX_OK or a negative status.
